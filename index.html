@@ -5,128 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D4 Build Arşivi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0c0a0a; --panel:#161212; --panel2:#1e1818; --line:#3a2c25;
-  --gold:#c9a45c; --gold2:#e8cf96; --red:#9e1b1b; --red2:#d8423a;
-  --txt:#e9e2d6; --mut:#9a8f82; --ok:#5fa36a; --blue:#5b8fd1;
+  --bg:#0a0807; --panel:#15110f; --panel2:#1d1714; --line:#3a2c22; --line2:#5a4630;
+  --gold:#c9a45c; --gold2:#ecd49a; --red:#9e1b1b; --red2:#d8423a;
+  --txt:#ebe3d5; --mut:#9c9082; --ok:#5fa36a;
+  --uq:#c7a35a; --my:#c58bd8; --asp:#e0873a; --tal:#6fb0c9;
+  --c:var(--gold);
 }
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#2a1210 0%,var(--bg) 55%);color:var(--txt);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
-h1,h2,h3{font-family:Cinzel,serif;color:var(--gold2);letter-spacing:.5px;margin:0}
-button{font:inherit;cursor:pointer}
-input,textarea,select{font:inherit;color:var(--txt);background:#0f0c0c;border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(158,27,27,.35),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(90,40,20,.18),transparent 70%),
+    var(--bg)}
+h1,h2,h3{font-family:Cinzel,serif;color:var(--gold2);letter-spacing:.6px;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--gold)}
+input,textarea{font:inherit;color:var(--txt);background:#0d0a09;border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
 textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(#1a0f0d,#120d0c);position:sticky;top:0;z-index:20}
-header h1{font-size:20px}
-.wrap{max-width:1150px;margin:0 auto;padding:16px}
-.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 13px;text-decoration:none;display:inline-block}
+img.ic{display:block;width:100%;height:100%;object-fit:contain}
+img.ic.broken{visibility:hidden}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#1b0e0b,#110c0a);position:sticky;top:0;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+header h1{font-size:20px;cursor:pointer;background:linear-gradient(180deg,#f3dfa8,#a87f3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 13px;text-decoration:none;display:inline-block;color:var(--txt)}
 .btn:hover{border-color:var(--gold)}
 .btn.pri{background:linear-gradient(#a32020,#6e1212);border-color:#b8342c;color:#fff}
-.btn.gold{background:linear-gradient(#c9a45c,#8a6a2e);border-color:#e8cf96;color:#1a1208;font-weight:600}
-.btn.sm{padding:5px 9px;font-size:13px}
+.btn.gold{background:linear-gradient(#d6b26a,#8a6a2e);border-color:#ecd49a;color:#1a1208;font-weight:600}
+.btn.sm{padding:5px 10px;font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:13px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.dstat{font-size:12px;color:var(--mut);margin-bottom:10px}
+.dstat.ok{color:#a9dcb1}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
 .tabs{display:flex;gap:6px;margin-bottom:14px}
 .tab{flex:1;text-align:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mut)}
 .tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.bcard{position:relative;cursor:pointer;transition:border-color .15s;border-top:2px solid var(--c,var(--line))}
-.bcard:hover{border-color:var(--gold)}
-.bcard.sel{border-color:var(--red2);box-shadow:0 0 0 1px var(--red2) inset}
-.bcard h3{font-size:16px;margin:4px 0 6px;padding-right:28px}
-.bcard .cico{color:var(--c);position:absolute;left:14px;top:14px}
-.bcard .tags{padding-left:30px;min-height:24px;padding-right:26px}
-.chk{position:absolute;top:12px;right:12px;width:22px;height:22px;border:1px solid var(--gold);border-radius:4px;background:#0f0c0c}
-.bcard.sel .chk{background:var(--red2)}
-.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
-.tag.src{color:#aac3e8;border-color:#34496a}
-.mut{color:var(--mut);font-size:13px}
-.sec{margin-top:16px}
-.sec h2{font-size:15px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
-.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.skill{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#120e0e;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-.pts{min-width:30px;text-align:center;font-weight:600;border-radius:6px;padding:1px 6px;background:#2a1a12;color:var(--gold2)}
-.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.slot{background:#120e0e;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:7px 10px}
-.slot.uq{border-left-color:#c9752a}
-.slot .s{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.6px}
-.slot.uq .n{color:#e9a25a}
-.en{display:block;font-size:11px;color:var(--mut);font-style:italic}
-.pchain{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
-.pboard{flex:0 0 124px;cursor:pointer;text-align:center}
-.pgrid{width:120px;height:120px;border:1px solid #5a4630;border-radius:6px;background:
-  repeating-linear-gradient(0deg,transparent 0 11px,#2a201a 11px 12px),
-  repeating-linear-gradient(90deg,transparent 0 11px,#2a201a 11px 12px),#110d0b;
-  position:relative;transform:rotate(45deg) scale(.72);transition:all .2s;margin:0 auto}
-.pboard:hover .pgrid,.pboard.on .pgrid{border-color:var(--gold2);box-shadow:0 0 14px rgba(201,164,92,.45)}
-.psock{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-  background:radial-gradient(circle,#e04a3a,#5e0f0f);border:2px solid var(--gold);transform:rotate(-45deg)}
-.psock.empty{background:#1a1412;border-color:#5a4630}
-.pboard .pn{font-size:12px;margin-top:-10px;color:var(--txt)}
-.pboard .pg{font-size:11px;color:var(--red2)}
-.pdetail{background:#120e0e;border:1px solid var(--gold);border-radius:10px;padding:12px;margin-top:6px}
-.lvl{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;margin-left:6px}
-.list li{margin:3px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left}
-th{background:#1a1414;color:var(--gold2);font-family:Cinzel,serif;font-weight:600}
-td.same{background:rgba(95,163,106,.12)}
-td.diff{background:rgba(216,66,58,.1)}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;margin:2px;font-size:13px;border:1px solid var(--line);background:#120e0e}
-.pill.sh{border-color:var(--ok);color:#a9dcb1}
-.legend{font-size:12px;color:var(--mut);margin:6px 0 10px}
-.legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
-.modal.on{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--gold);border-radius:14px;max-width:820px;width:100%;padding:16px}
-.mbox label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.empty{text-align:center;padding:40px 10px;color:var(--mut)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:9px 16px;border-radius:8px;display:none;z-index:60}
-.summary{border-left:3px solid var(--gold);padding:8px 12px;background:#120e0e;border-radius:0 8px 8px 0;font-size:14px}
-.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
 .cbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}
 .cbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:82px;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--mut);font-size:12px;line-height:1.2}
 .cbtn .ico{width:28px;height:28px}
-.cbtn.on{color:var(--c,var(--gold2));border-color:var(--c,var(--gold));background:var(--panel2);box-shadow:0 0 12px -4px var(--c,var(--gold))}
+.cbtn.on{color:var(--c);border-color:var(--c);background:var(--panel2);box-shadow:0 0 14px -4px var(--c)}
 .cbtn .cn{font-size:10px;opacity:.8}
 .cpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cpick .cbtn{min-width:0}
-.ghead{display:flex;align-items:center;gap:8px;margin:18px 0 8px;color:var(--c);font-family:Cinzel,serif;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:5px}
-.ghead .mut{font-family:Inter;margin-left:auto}
 .fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .fbar input{flex:1;min-width:160px}
-.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:13px}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:13px}
 .chip.on{color:var(--gold2);border-color:var(--gold)}
-.dstat{font-size:12px;color:var(--mut);margin-bottom:10px}
-.dstat.ok{color:#a9dcb1}
-.slot.click{cursor:pointer}
-.slot.click:hover{border-color:var(--gold)}
-.slot .dh{font-size:11px;color:var(--gold);margin-top:3px}
+.ghead{display:flex;align-items:center;gap:8px;margin:18px 0 8px;color:var(--c);font-family:Cinzel,serif;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.ghead .mut{font-family:Inter;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.bcard{position:relative;cursor:pointer;overflow:hidden;border-top:2px solid var(--c);transition:transform .15s,border-color .15s}
+.bcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.bcard.sel{box-shadow:0 0 0 2px var(--red2) inset}
+.bcard::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--c) 22%,transparent),transparent 60%);pointer-events:none}
+.bcard h3{font-size:16px;margin:6px 0 4px;padding-right:30px;position:relative}
+.bcard .top{display:flex;align-items:center;gap:8px;color:var(--c);font-size:12px;position:relative}
+.chk{position:absolute;top:12px;right:12px;width:24px;height:24px;border:1px solid var(--gold);border-radius:5px;background:#0d0a09;z-index:2}
+.bcard.sel .chk{background:var(--red2)}
+.strip{display:flex;gap:4px;margin-top:8px;position:relative;flex-wrap:wrap}
+.strip .si{width:30px;height:30px;border-radius:6px;background:#0d0a09;border:1px solid var(--line);padding:2px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
+.tag.src{color:#aac3e8;border-color:#34496a}
+
+.hero{position:relative;border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:12px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 26%,#120c0a) 0%,#120c0a 55%),#120c0a;padding:18px}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%);pointer-events:none}
+.hero .emb{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--c);
+  border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:rgba(0,0,0,.35);flex:0 0 auto}
+.hero .emb .ico{width:40px;height:40px}
+.hero h2{font-size:24px;line-height:1.2}
+.hero .meta{color:var(--mut);font-size:13px;margin-top:4px}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.vtab{padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:rgba(0,0,0,.35);font-size:13px}
+.vtab.on{border-color:var(--c);color:var(--gold2);box-shadow:0 0 12px -3px var(--c)}
+.stabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:14px;position:sticky;top:57px;z-index:20;background:var(--bg);padding-top:4px}
+.stab{flex:0 0 auto;padding:10px 14px;border:0;background:none;color:var(--mut);border-bottom:2px solid transparent;font-family:Cinzel,serif;font-size:14px}
+.stab.on{color:var(--gold2);border-bottom-color:var(--c)}
+.sec{margin-top:14px}
+.sec h3{font-size:15px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{background:#0f0b0a;border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.tile .v{font-family:Cinzel,serif;color:var(--gold2);font-size:17px;margin-top:2px}
+.summary{border-left:3px solid var(--c);padding:10px 12px;background:#0f0b0a;border-radius:0 8px 8px 0}
+.icrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.icbox{width:48px;height:48px;border-radius:8px;background:#0d0a09;border:2px solid var(--t,var(--line));padding:3px;cursor:pointer}
+
+.paper{display:grid;grid-template-columns:1fr minmax(110px,1.1fr) 1fr;gap:10px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:8px}
+.pcenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 0;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%);border-radius:12px}
+.pcenter .big{color:var(--c);opacity:.85}
+.pcenter .big .ico{width:96px;height:96px;stroke-width:1.1}
+.pweap{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.slot{display:flex;gap:8px;align-items:center;padding:6px;border-radius:10px;background:#0f0b0a;border:1px solid var(--line);cursor:pointer;min-width:0;transition:border-color .15s}
+.slot:hover{border-color:var(--gold)}
+.slot .sic{width:52px;height:52px;flex:0 0 52px;border-radius:8px;padding:3px;background:radial-gradient(circle,#2a1f18,#0a0807);border:2px solid var(--t,var(--line2))}
+.slot .st{min-width:0}
+.slot .sl{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.slot .sn{font-size:13px;line-height:1.25;color:var(--t,var(--txt));overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slot.empty{opacity:.35;cursor:default}
+.t-uq{--t:var(--uq)} .t-my{--t:var(--my)} .t-asp{--t:var(--asp)} .t-tal{--t:var(--tal)}
+
+.hotbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 12px 18px;border-radius:12px;background:linear-gradient(180deg,#1a1310,#0c0908);border:1px solid var(--line2)}
+.hk{position:relative;width:62px;height:62px;border-radius:10px;border:2px solid var(--line2);background:#0a0807;padding:3px;cursor:pointer}
+.hk:hover{border-color:var(--gold)}
+.hk .n{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;background:#000;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--gold2)}
+.tree{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;background:#0f0b0a;border:1px solid var(--line);cursor:pointer}
+.trow:hover{border-color:var(--gold)}
+.trow .ti{width:44px;height:44px;flex:0 0 44px;border-radius:8px;background:#0a0807;border:1px solid var(--line2);padding:2px}
+.trow .tn{font-weight:600}
+.bar{height:6px;border-radius:3px;background:#2a1f18;margin-top:5px;overflow:hidden;max-width:240px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.mods{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mod{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--gold2);background:#140f0d}
+.mod.tal{color:#aac3e8;border-color:#34496a}
+
+.pmap{display:flex;justify-content:center;padding:10px;background:#0c0908;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.pboards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{background:#0f0b0a;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.pcard:hover{border-color:var(--gold)}
+.pcard .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pcard .pn{font-family:Cinzel,serif;color:var(--gold2);font-size:14px}
+.pcard .pg{font-size:12px;color:var(--red2)}
+.psvg{width:100%;height:auto;display:block;margin-top:8px}
+.lvl{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;margin-left:6px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
+.modal.on{display:flex}
+.mbox{background:linear-gradient(180deg,#1c1512,#110d0b);border:1px solid var(--gold);border-radius:14px;max-width:720px;width:100%;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.mbox label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.sh-head{display:flex;gap:12px;align-items:flex-start}
+.sh-ic{width:76px;height:76px;flex:0 0 76px;border-radius:12px;border:2px solid var(--t,var(--line2));background:radial-gradient(circle,#2a1f18,#0a0807);padding:4px}
+.sh-name{font-family:Cinzel,serif;font-size:20px;color:var(--t,var(--gold2));line-height:1.2}
+.sh-sub{font-size:12px;color:var(--mut);margin-top:2px}
+.sh-sec{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+.sh-sec h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--gold2);font-family:Inter}
+.stat{display:flex;align-items:center;gap:8px;padding:4px 0}
+.stat .dia{width:8px;height:8px;transform:rotate(45deg);background:#6e6253;flex:0 0 8px}
+.stat.g .dia{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.badge.g{color:var(--gold2);border-color:var(--gold)}
+.badge.mw{color:#9fd0ff;border-color:#35608a}
+.gem{display:flex;align-items:center;gap:8px;padding:3px 0}
+.gem .gi{width:28px;height:28px}
+.desc{white-space:pre-wrap;line-height:1.55}
+.en{display:block;font-size:11px;color:var(--mut);font-style:italic}
+.drop ul{list-style:none;margin:0;padding:0}
+.drop li{position:relative;padding-left:16px;margin:7px 0}
+.drop li::before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;transform:rotate(45deg);background:#8a7650}
+.drop li.boss::before{background:#c0432f}
+.drop li.dungeon::before{background:#7b5fc2}
+.drop li.event::before{background:#d08a2c}
+.drop li.craft::before{background:#4f7f8c}
+.drop li .t{display:block;font-weight:600}
+.drop li .n{display:block;font-size:13px;color:var(--mut)}
+.note{white-space:pre-wrap;font-size:14px;line-height:1.6;background:#0f0b0a;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.note h4{margin:0 0 6px;font-family:Cinzel,serif;color:var(--gold2);font-size:15px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left}
+th{background:#181210;color:var(--gold2);font-family:Cinzel,serif;font-weight:600}
+td.same{background:rgba(95,163,106,.12)}
+td.diff{background:rgba(216,66,58,.09)}
 td.click{cursor:pointer}
-td.click:hover{outline:1px solid var(--gold)}
-.dbox .dname{font-family:Cinzel,serif;font-size:19px;color:#e9a25a}
-.dbox.mythic .dname{color:#cda1d8}
-.dbox .dh2{margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line);color:var(--gold2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-.dbox ul{list-style:none;margin:0;padding:0}
-.dbox li{position:relative;padding-left:16px;margin:7px 0}
-.dbox li::before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;transform:rotate(45deg);background:#8a7650}
-.dbox li.boss::before{background:#c0432f}
-.dbox li.dungeon::before{background:#7b5fc2}
-.dbox li.event::before{background:#d08a2c}
-.dbox li.world::before{background:#8a8a7a}
-.dbox li.craft::before{background:#4f7f8c}
-.dbox li .t{display:block;font-weight:600}
-.dbox li .n{display:block;font-size:13px;color:var(--mut)}
-.mtag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid #7a5a86;color:#cda1d8;margin-left:6px;vertical-align:middle}
-@media(max-width:600px){.two{grid-template-columns:1fr}header h1{font-size:17px}.cpick{grid-template-columns:repeat(2,1fr)}}
+.cell{display:flex;gap:6px;align-items:center}
+.cell .ci{width:28px;height:28px;flex:0 0 28px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;margin:2px;font-size:13px;border:1px solid var(--line);background:#100c0b}
+.pill.sh{border-color:var(--ok);color:#a9dcb1}
+.pill img.ic{width:18px;height:18px}
+.legend{font-size:12px;color:var(--mut);margin:6px 0 10px}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:9px 16px;border-radius:8px;display:none;z-index:60}
+.hidden{display:none!important}
+@media(max-width:640px){
+  .two{grid-template-columns:1fr}
+  header h1{font-size:17px}
+  .cpick{grid-template-columns:repeat(2,1fr)}
+  .paper{grid-template-columns:1fr 1fr}
+  .pcenter{display:none}
+  .hero h2{font-size:20px}
+  .stabs{top:53px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>D4 Build Arşivi</h1>
+  <h1 onclick="goHome()">D4 Build Arşivi</h1>
   <div class="row">
     <button class="btn gold" onclick="openAdd()">+ Build Ekle</button>
     <button class="btn sm" onclick="openSettings()">Ayarlar</button>
@@ -135,23 +215,26 @@ td.click:hover{outline:1px solid var(--gold)}
 
 <div class="wrap">
   <div class="dstat" id="dstat">Türkçe oyun adları yükleniyor...</div>
-  <div class="tabs">
+  <div class="tabs" id="mainTabs">
     <button class="tab on" data-v="list" onclick="setView('list')">Buildlerim</button>
     <button class="tab" data-v="compare" onclick="setView('compare')">Karşılaştır <span id="selCount"></span></button>
   </div>
   <div id="view"></div>
 </div>
 
-<!-- Ekle / Düzenle -->
 <div class="modal" id="mAdd"><div class="mbox">
   <div class="row" style="justify-content:space-between"><h2 id="mAddTitle">Build Ekle</h2><button class="btn sm" onclick="closeM('mAdd')">Kapat</button></div>
-  <label>Build linki</label>
-  <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="https://mobalytics.gg/diablo-4/builds/..."><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
-  <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
-  <label>veya sayfa metnini yapıştır (sayfada tümünü seç, kopyala)</label>
-  <textarea id="fRaw" placeholder="Build sayfasının metni..."></textarea>
-  <div class="row" style="margin-top:6px"><button class="btn" onclick="parseRaw()">Metni ayrıştır</button></div>
-  <hr style="border-color:var(--line);margin:14px 0">
+  <div id="srcBox">
+    <label>Build linki</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="https://mobalytics.gg/diablo-4/builds/..."><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
+    <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
+    <label>veya kaydedilmiş sayfa (Ctrl+S ile .html)</label>
+    <input type="file" accept=".html,.htm" onchange="importHtmlFile(event)">
+    <label>veya sayfa metnini yapıştır</label>
+    <textarea id="fRaw" placeholder="Build sayfasının metni..."></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn" onclick="parseRaw()">Metni ayrıştır</button></div>
+    <hr style="border-color:var(--line);margin:14px 0">
+  </div>
   <div class="two">
     <div><label>Build adı</label><input id="fName"></div>
     <div><label>Kaynak</label><input id="fSrc"></div>
@@ -159,15 +242,17 @@ td.click:hover{outline:1px solid var(--gold)}
   <label>Sınıf</label>
   <input type="hidden" id="fCls"><div class="cpick" id="clsPick"></div>
   <label>Etiketler (virgülle)</label><input id="fTags" placeholder="Oyun Sonu, Çukur, Seviye Atlama">
-  <div class="mut" style="margin-top:10px">Aşağıdaki alanlara İngilizce adlar girilir (sitelerdeki gibi). Gösterirken oyundaki Türkçe adlara çevrilir.</div>
-  <label>Yetenekler - her satır: Yetenek adı | puan</label>
-  <textarea id="fSkills"></textarea>
-  <label>Ekipman - her satır: Yuva | Yüz / Eşsiz adı</label>
-  <textarea id="fGear"></textarea>
-  <label>Mükemmeliyet - her satır: Pano | Oyma | Oyma seviyesi | Not</label>
-  <textarea id="fPar"></textarea>
-  <label>Özellik önceliği - her satır bir özellik</label>
-  <textarea id="fStats" style="min-height:60px"></textarea>
+  <div id="legacyBox">
+    <div class="mut" style="margin-top:10px">Aşağıya İngilizce adlar girilir; gösterirken oyundaki Türkçe adlara çevrilir.</div>
+    <label>Yetenekler - her satır: Yetenek adı | puan</label>
+    <textarea id="fSkills"></textarea>
+    <label>Ekipman - her satır: Yuva | Yüz / Eşsiz adı</label>
+    <textarea id="fGear"></textarea>
+    <label>Mükemmeliyet - her satır: Pano | Oyma | Oyma seviyesi | Not</label>
+    <textarea id="fPar"></textarea>
+    <label>Özellik önceliği - her satır bir özellik</label>
+    <textarea id="fStats" style="min-height:60px"></textarea>
+  </div>
   <label>Notlar</label>
   <textarea id="fNotes" style="min-height:60px;font-family:Inter,sans-serif"></textarea>
   <div class="row" style="margin-top:14px;justify-content:flex-end">
@@ -176,7 +261,6 @@ td.click:hover{outline:1px solid var(--gold)}
   </div>
 </div></div>
 
-<!-- Ayarlar -->
 <div class="modal" id="mSet"><div class="mbox">
   <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="btn sm" onclick="closeM('mSet')">Kapat</button></div>
   <label>Oyun adları</label>
@@ -187,7 +271,6 @@ td.click:hover{outline:1px solid var(--gold)}
   </div>
   <label>Özel Worker adresi (isteğe bağlı)</label>
   <input id="sWorker" placeholder="Boş bırak: varsayılan sunucu kullanılır">
-  <div class="mut" style="margin-top:4px">Normalde boş kalır. Sadece kendi Worker'ını kullanmak istersen doldur.</div>
   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="saveSettings()">Kaydet</button></div>
   <hr style="border-color:var(--line);margin:14px 0">
   <label>Yedek / paylaşım</label>
@@ -196,23 +279,20 @@ td.click:hover{outline:1px solid var(--gold)}
     <button class="btn" onclick="exportJson()">JSON indir</button>
     <label class="btn" style="margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)">JSON yükle<input type="file" accept=".json" style="display:none" onchange="importJson(event)"></label>
   </div>
-  <div class="mut" style="margin-top:14px">Türkçe adlar oyunun kendi dosyalarından çıkarılmıştır (github.com/Wiramuss/d4-tr). Diablo, Blizzard Entertainment'ın ticari markasıdır.</div>
+  <div class="mut" style="margin-top:14px">Türkçe adlar ve düşme yerleri: github.com/Wiramuss/d4-tr. İkonlar: Mobalytics. Diablo, Blizzard Entertainment'ın ticari markasıdır.</div>
 </div></div>
 
-<!-- Nereden düşer -->
-<div class="modal" id="mDrop"><div class="mbox dbox" id="dropBox"></div></div>
-
+<div class="modal" id="mSheet"><div class="mbox" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-/* ---------- Sabitler ---------- */
-var DICT_URLS = {
-  game: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/game.json',
-  manual: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/manual.json',
-  drops: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/drops.json'
-};
-var CLASS_META = {
+/* ================= Sabitler ================= */
+const CDN = 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/';
+const MOBA_ICON = 'https://cdn.mobalytics.gg/assets/diablo-4/icons/';
+const DEFAULT_WORKER = 'https://d4-proxy.alpycensuk.workers.dev';
+const KEY = 'd4builds_v1', SKEY = 'd4builds_settings';
+const CLASS_META = {
   Barbarian:  {tr:'Barbar', c:'#d0613a', p:'<path d="M5 21l10-10"/><path d="M13 5c4-1 7 2 7 6-3 0-5-1-7-3z"/><path d="M13 5l-2 2 4 4 2-2"/>'},
   Druid:      {tr:'Druid', c:'#6fae4f', p:'<path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19l9-9"/>'},
   Necromancer:{tr:'Ölüm Büyücüsü', c:'#7fd3c3', p:'<path d="M12 3a7 7 0 0 0-7 7c0 3 2 4 2 6v2h10v-2c0-2 2-3 2-6a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="11" r="1.4"/><circle cx="14.5" cy="11" r="1.4"/><path d="M10 18v3M14 18v3"/>'},
@@ -222,526 +302,857 @@ var CLASS_META = {
   Paladin:    {tr:'Paladin', c:'#f0dc9a', p:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M9 11h6"/>'},
   Warlock:    {tr:'Kara Büyücü', c:'#d8423a', p:'<path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/><path d="M17 8l.6 1.4L19 10l-1.4.6L17 12l-.6-1.4L15 10l1.4-.6z"/>'}
 };
-var CLASSES = Object.keys(CLASS_META);
-var SLOTS = ['Helm','Chest Armor','Gloves','Pants','Boots','Amulet','Ring 1','Ring 2','Ring','Weapon','Offhand','Off-Hand','Focus','Shield','Totem','Two-Handed Weapon','Two-Handed Slashing Weapon','Two-Handed Bludgeoning Weapon','Bludgeoning Weapon','Slashing Weapon','Dual-Wield Weapon 1','Dual-Wield Weapon 2','Ranged Weapon','Main Hand','Polearm','Quarterstaff','Glaive','Flail','Charm','Unique Charm','Talisman','Seal'];
-var SOURCES = [
-  {re:/mobalytics\.gg/i, name:'Mobalytics'},
-  {re:/maxroll\.gg/i, name:'Maxroll'},
-  {re:/d4builds\.gg/i, name:'D4Builds'},
-  {re:/icy-veins\.com/i, name:'Icy Veins'},
-  {re:/d2core\.com/i, name:'D2Core'}
+const CLASSES = Object.keys(CLASS_META);
+const LEFT_SLOTS = ['helm','chest-armor','gloves','pants','boots'];
+const RIGHT_SLOTS = ['amulet','ring-1','ring-2'];
+const SLOTS = ['Helm','Chest Armor','Gloves','Pants','Boots','Amulet','Ring 1','Ring 2','Ring','Weapon','Offhand','Off-Hand','Focus','Shield','Totem','Two-Handed Weapon','Two-Handed Slashing Weapon','Two-Handed Bludgeoning Weapon','Bludgeoning Weapon','Slashing Weapon','Dual-Wield Weapon 1','Dual-Wield Weapon 2','Ranged Weapon','Main Hand','Polearm','Quarterstaff','Glaive','Flail','Charm','Unique Charm','Talisman','Seal'];
+const SOURCES = [
+  {re:/mobalytics\.gg/i, name:'Mobalytics'}, {re:/maxroll\.gg/i, name:'Maxroll'},
+  {re:/d4builds\.gg/i, name:'D4Builds'}, {re:/icy-veins\.com/i, name:'Icy Veins'}, {re:/d2core\.com/i, name:'D2Core'}
 ];
-var KEY = 'd4builds_v1', SKEY = 'd4builds_settings';
-var DEFAULT_WORKER = 'https://d4-proxy.alpycensuk.workers.dev';
+const SMALL = {of:1,the:1,to:1,and:1,in:1,a:1,on:1,for:1,at:1,from:1,or:1};
 
-/* ---------- Durum ---------- */
-var state = {
+/* ================= Durum ================= */
+const state = {
   builds: load(KEY, []),
   settings: Object.assign({worker:'', lang:'tr', both:false}, load(SKEY, {})),
-  view:'list', sel:[], open:null, pOpen:{}, editId:null, fCls:'', fTag:'', q:''
+  view:'list', sel:[], open:null, tab:'ozet', vsel:{}, editId:null, fCls:'', fTag:'', q:''
 };
-var DICT = null, MANUAL = null, DROPS = null, DROPMETA = null;
+let DICT = null, MANUAL = null, DROPS = null, DROPMETA = null, TRX = null;
 
-function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state.builds)); }catch(e){ toast('Kayıt hatası'); } }
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state.builds)); }catch(e){ toast('Kayıt hatası: depolama dolu olabilir'); } }
 function persistSettings(){ try{ localStorage.setItem(SKEY, JSON.stringify(state.settings)); }catch(e){} }
-function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function $(id){ return document.getElementById(id); }
-function toast(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function(){ t.style.display = 'none'; }, 2200); }
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 2600); }
 function norm(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g,' '); }
+function H(slug){
+  return String(slug || '').split('-').filter(Boolean).map((w, i) => (i && SMALL[w]) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+function img(url, cls){ return url ? '<img class="ic ' + (cls || '') + '" src="' + esc(url) + '" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.classList.add(\'broken\')">' : ''; }
 
-/* ---------- Türkçe sözlük ---------- */
+/* ================= Türkçe ================= */
 function loadDict(){
-  var st = $('dstat');
+  const st = $('dstat');
+  const s = document.createElement('script');
+  s.src = CDN + 'translate.js';
+  const scriptReady = new Promise(res => { s.onload = res; s.onerror = res; });
+  document.head.appendChild(s);
   Promise.all([
-    fetch(DICT_URLS.game).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }),
-    fetch(DICT_URLS.manual).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }),
-    fetch(DICT_URLS.drops).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
-  ]).then(function(res){
-    if (res[2]) buildDropIndex(res[2], res[0]);
-    DICT = new Map(Object.entries(res[0].names || {}));
-    MANUAL = new Map(Object.entries(res[1] || {}).map(function(e){ return [norm(e[0]), e[1]]; }));
-    st.textContent = 'Türkçe oyun adları hazır (' + DICT.size.toLocaleString('tr-TR') + ' ad' + (DROPS ? ', ' + DROPMETA.count + ' eşyanın düşme yeri' : '') + ')';
+    fetch(CDN + 'data/game.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(CDN + 'data/manual.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch(CDN + 'data/drops.json').then(r => r.ok ? r.json() : null).catch(() => null),
+    scriptReady
+  ]).then(([game, manual, drops]) => {
+    DICT = new Map(Object.entries(game.names || {}));
+    MANUAL = new Map(Object.entries(manual || {}).map(e => [norm(e[0]), e[1]]));
+    if (drops) buildDropIndex(drops, game);
+    try { if (window.D4TR) TRX = window.D4TR.createTranslator(game, manual); } catch(e){ TRX = null; }
+    st.textContent = 'Türkçe oyun adları hazır (' + DICT.size.toLocaleString('tr-TR') + ' ad' + (DROPS ? ', ' + DROPMETA.count + ' eşyanın düşme yeri' : '') + (TRX ? ', cümle çevirisi açık' : '') + ')';
     st.className = 'dstat ok';
     render();
-  }).catch(function(e){
-    st.textContent = 'Türkçe adlar yüklenemedi (' + e.message + '). İngilizce gösteriliyor.';
-  });
+  }).catch(e => { st.textContent = 'Türkçe adlar yüklenemedi (' + e.message + '). İngilizce gösteriliyor.'; });
 }
 function lookup(s){
-  var k = norm(s).replace(/[’`]/g, "'");
+  const k = norm(s).replace(/[’`]/g, "'");
   if (!k) return null;
   if (MANUAL && MANUAL.has(k)) return MANUAL.get(k);
   if (DICT && DICT.has(k)) return DICT.get(k);
   return null;
 }
-// İngilizce adı oyun içi Türkçe ada çevirir; bulamazsa aynen döner.
-function tr(en){
-  if (!en || state.settings.lang !== 'tr') return en || '';
-  var d = lookup(en);
-  if (d) return d;
-  var s = String(en).trim(), m;
-  // "Ring 1", "Dual-Wield Weapon 2"
+function trTry(en){
+  if (!en) return null;
+  if (TRX){ try { const r = TRX.translate(en); if (r) return r; } catch(e){} }
+  const d = lookup(en); if (d) return d;
+  const s = String(en).trim(); let m;
   if ((m = s.match(/^(.*?)\s+(\d)$/)) && lookup(m[1])) return lookup(m[1]) + ' ' + m[2];
-  // "Ceaseless Conduit Board" / "Ceaseless Conduit Paragon Board"
   if ((m = s.match(/^(.*?)\s+(?:paragon\s+)?board$/i)) && lookup(m[1])) return lookup(m[1]);
-  // "Glyph: Spirit"
-  if ((m = s.match(/^glyph[:\s-]+(.*)$/i)) && lookup(m[1])) return lookup(m[1]);
-  // "+25% Critical Strike Damage", "Attack Speed 15%", "Max Life (x2)"
   if ((m = s.match(/^([+\-x\d.,%\s\[\]]+)\s*(.+)$/)) && lookup(m[2])) return m[1].trim() + ' ' + lookup(m[2]);
-  if ((m = s.match(/^(.+?)\s*([+\-x\d.,%\s\[\]()]+)$/)) && lookup(m[1])) return lookup(m[1]) + ' ' + m[2].trim();
-  // parantezli ek: "Harlequin Crest (Shako)"
   if ((m = s.match(/^(.+?)\s*\((.*)\)$/)) && lookup(m[1])) return lookup(m[1]) + ' (' + (lookup(m[2]) || m[2]) + ')';
-  return en;
+  return null;
 }
-// Türkçe + istenirse İngilizcesi altında
+const EXTRA_TR = {starter:'Başlangıç', 'speed farm':'Hızlı Kasma', 'season 16':'Sezon 16'};
+function tr(en){ if (!en) return ''; if (state.settings.lang !== 'tr') return en; return EXTRA_TR[norm(en)] || trTry(en) || en; }
 function nm(en){
-  var t = tr(en);
-  var sub = state.settings.both && state.settings.lang === 'tr' && t !== en ? '<span class="en">' + esc(en) + '</span>' : '';
+  const t = tr(en);
+  const sub = state.settings.both && state.settings.lang === 'tr' && t !== en ? '<span class="en">' + esc(en) + '</span>' : '';
   return '<span title="' + esc(en) + '">' + esc(t) + '</span>' + sub;
 }
-function clsName(c){ var m = CLASS_META[c]; return m ? (state.settings.lang === 'tr' ? m.tr : c) : 'Sınıf yok'; }
-function ico(cls){ var m = CLASS_META[cls]; return m ? '<svg class="ico" viewBox="0 0 24 24">' + m.p + '</svg>' : '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'; }
-function ccol(cls){ return (CLASS_META[cls] || {}).c || 'var(--gold)'; }
-
-/* ---------- Nereden düşer ---------- */
-// İngilizce/Türkçe adı ortak anahtara indirger (d4-tr build_drops.py fold() ile aynı)
-function fold(s){
-  return String(s || '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+function statEn(id){
+  const s = String(id || '').replace(/-talisman-.*$/, '').replace(/imbuements/g, 'imbuement');
+  let m;
+  if ((m = s.match(/^(\d+)-set-count-to-(.+)$/))) return '+' + m[1] + ' Set Count to ' + H(m[2]);
+  if ((m = s.match(/^(.+?)-(\d+)-(.+)$/))) return m[2] + '% ' + H(m[3]) + ' (' + H(m[1]) + ')';
+  return H(s);
 }
+function statText(id){
+  const en = statEn(id);
+  if (state.settings.lang !== 'tr') return en;
+  let direct = trTry(en);
+  if (direct && /^\+/.test(direct) && !/^\+/.test(en)) direct = null;
+  if (direct) return direct;
+  const s = String(id || '').replace(/-talisman-.*$/, '').replace(/imbuements/g, 'imbuement'); let m;
+  if ((m = s.match(/^(\d+)-set-count-to-(.+)$/))) return (trTry(H(m[2])) || H(m[2])) + ' takım sayısı +' + m[1];
+  if ((m = s.match(/^(.+?)-(\d+)-(.+)$/))) return '%' + m[2] + ' ' + (trTry(H(m[3])) || H(m[3])) + ' (' + (trTry(H(m[1])) || H(m[1])) + ')';
+  if ((m = s.match(/^ranks-to-(.+)$/))){ const t = trTry(H(m[1])); if (t) return t + ' +Kademe'; }
+  const p = s.split('-');
+  const clean = t => (t && !/^\+/.test(t)) ? t : null;
+  for (let i = p.length - 1; i > 0; i--){
+    const a = lookup(H(p.slice(0, i).join('-'))), b = lookup(H(p.slice(i).join('-')));
+    if (a && b) return a + ': ' + b;
+  }
+  for (let i = 1; i < p.length; i++){
+    const a = clean(trTry(H(p.slice(0, i).join('-')))), b = clean(trTry(H(p.slice(i).join('-'))));
+    if (a && b) return a + ': ' + b;
+  }
+  return en;
+}
+function clsName(c){ const m = CLASS_META[c]; return m ? (state.settings.lang === 'tr' ? m.tr : c) : 'Sınıf yok'; }
+function ico(cls){ const m = CLASS_META[cls]; return '<svg class="ico" viewBox="0 0 24 24">' + (m ? m.p : '<circle cx="12" cy="12" r="8"/>') + '</svg>'; }
+function ccol(cls){ return (CLASS_META[cls] || {}).c || '#c9a45c'; }
+
+/* ================= Nereden düşer ================= */
+function fold(s){ return String(s || '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
 function buildDropIndex(drops, game){
-  var idx = new Map(), items = drops.items || {}, names = (game && game.names) || {};
-  function put(n, it){ var k = n && fold(n); if (k && k.length >= 3 && !idx.has(k)) idx.set(k, it); }
-  Object.keys(items).forEach(function(key){ var it = items[key]; put(it.en || key, it); put(key, it); put(it.tr, it); if (names[key]) put(names[key], it); });
+  const idx = new Map(), items = drops.items || {}, names = (game && game.names) || {};
+  const put = (n, it) => { const k = n && fold(n); if (k && k.length >= 3 && !idx.has(k)) idx.set(k, it); };
+  Object.keys(items).forEach(key => { const it = items[key]; put(it.en || key, it); put(key, it); put(it.tr, it); if (names[key]) put(names[key], it); });
   DROPS = idx; DROPMETA = Object.assign({count: Object.keys(items).length}, drops.meta || {});
 }
 function dropOf(name){
   if (!DROPS || !name) return null;
-  var it = DROPS.get(fold(name));
-  if (!it){ var m = String(name).match(/^(.+?)\s*\(.*\)$/); if (m) it = DROPS.get(fold(m[1])); }
+  let it = DROPS.get(fold(name));
+  if (!it){ const m = String(name).match(/^(.+?)\s*\(.*\)$/); if (m) it = DROPS.get(fold(m[1])); }
   return it || null;
 }
-function showDrop(name){
-  var it = dropOf(name), h = '';
-  var title = it ? (state.settings.lang === 'tr' ? (it.tr || it.en) : it.en) : tr(name);
-  h += '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="dname">' + esc(title) + (it && it.mythic ? '<span class="mtag">Mitik Eşsiz</span>' : '') + '</div>';
-  if (it && it.tr && it.en && fold(it.tr) !== fold(it.en)) h += '<div class="mut">' + esc(it.en) + '</div>';
-  if (it && it.class_tr && it.class_tr.length) h += '<div class="mut">Yalnızca: ' + esc(it.class_tr.join(', ')) + '</div>';
-  h += '</div><button class="btn sm" onclick="closeM(\'mDrop\')">Kapat</button></div>';
+function dropHtml(name){
+  const it = dropOf(name);
   if (!it){
-    if (/aspect/i.test(name)) h += '<div class="dh2">Nereden düşer</div><div class="mut">Efsanevi yüzler için düşme verisi yok. Yüzler Güç Kodeksi\'nden ya da efsanevi eşyalardan çıkarılarak alınır.</div>';
-    else if (!DROPS) h += '<div class="dh2">Nereden düşer</div><div class="mut">Düşme verisi henüz yüklenmedi.</div>';
-    else h += '<div class="dh2">Nereden düşer</div><div class="mut">Bu eşya için düşme kaydı bulunamadı. Adın doğru yazıldığını kontrol et.</div>';
-  } else {
-    var li = function(s){ return '<li class="' + esc(s.type) + '"><span class="t">' + esc(s.name_tr) + '</span>' + (s.note_tr ? '<span class="n">' + esc(s.note_tr) + '</span>' : '') + '</li>'; };
-    var drop = it.sources.filter(function(s){ return s.type !== 'craft'; });
-    var craft = it.sources.filter(function(s){ return s.type === 'craft'; });
-    h += '<div class="dh2">Nereden düşer</div><ul>' + (drop.length ? drop.map(li).join('') : '<li class="world"><span class="t">Düşmez, yalnızca üretilir</span></li>') + '</ul>';
-    if (craft.length) h += '<div class="dh2">Üretim</div><ul>' + craft.map(li).join('') + '</ul>';
-    h += '<div class="mut" style="margin-top:12px">Kaynak: Fextralife Diablo 4 Wiki' + (DROPMETA && DROPMETA.patch ? ' - ' + esc(DROPMETA.patch.split(' — ')[0]) : '') + (it.url ? ' - <a href="' + esc(it.url) + '" target="_blank" rel="noopener" style="color:var(--gold)">wiki sayfası</a>' : '') + '</div>';
+    if (/aspect/i.test(name)) return '<div class="mut">Efsanevi yüzler için düşme verisi yok. Yüzler Güç Kodeksi\'nden ya da efsanevi eşyalardan çıkarılarak alınır.</div>';
+    return '<div class="mut">' + (DROPS ? 'Bu eşya için düşme kaydı bulunamadı.' : 'Düşme verisi henüz yüklenmedi.') + '</div>';
   }
-  $('dropBox').className = 'mbox dbox' + (it && it.mythic ? ' mythic' : '');
-  $('dropBox').innerHTML = h;
-  $('mDrop').classList.add('on');
+  const li = s => '<li class="' + esc(s.type) + '"><span class="t">' + esc(s.name_tr) + '</span>' + (s.note_tr ? '<span class="n">' + esc(s.note_tr) + '</span>' : '') + '</li>';
+  const drop = it.sources.filter(s => s.type !== 'craft'), craft = it.sources.filter(s => s.type === 'craft');
+  let h = '<div class="drop"><ul>' + (drop.length ? drop.map(li).join('') : '<li class="world"><span class="t">Düşmez, yalnızca üretilir</span></li>') + '</ul>';
+  if (craft.length) h += '<div class="mut" style="margin-top:8px;text-transform:uppercase;letter-spacing:.6px;font-size:11px">Üretim</div><ul>' + craft.map(li).join('') + '</ul>';
+  h += '<div class="mut" style="margin-top:8px">Kaynak: Fextralife Diablo 4 Wiki' + (DROPMETA && DROPMETA.patch ? ' - ' + esc(DROPMETA.patch.split(' — ')[0]) : '') + (it.url ? ' - <a href="' + esc(it.url) + '" target="_blank" rel="noopener">wiki</a>' : '') + '</div></div>';
+  return h;
 }
-$('mDrop') && $('mDrop').addEventListener('click', function(e){ if (e.target.id === 'mDrop') closeM('mDrop'); });
 
-/* ---------- Ayrıştırıcı ---------- */
-function detectSource(url, text){
-  var hay = (url || '') + ' ' + (text || '').slice(0, 3000);
-  for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].re.test(hay)) return SOURCES[i].name;
-  return url ? (url.replace(/^https?:\/\//,'').split('/')[0]) : 'Elle';
+/* ================= Mobalytics gömülü veri ================= */
+function extractState(html){
+  const k = 'window.__PRELOADED_STATE__=';
+  const i = html.indexOf(k); if (i < 0) return null;
+  const j = html.indexOf('<\/script>', i);
+  let s = html.slice(i + k.length, j < 0 ? undefined : j).trim();
+  if (s.endsWith(';')) s = s.slice(0, -1);
+  try { return JSON.parse(s); } catch(e){ return null; }
 }
-function detectClass(text){
-  var best = '', n = 0;
-  CLASSES.forEach(function(c){
-    var m = text.match(new RegExp('\\b' + c + '\\b', 'gi'));
-    if (m && m.length > n){ n = m.length; best = c; }
-  });
-  return best;
-}
-function slotMatch(line){
-  var l = norm(line);
-  for (var i = 0; i < SLOTS.length; i++) if (l === norm(SLOTS[i])) return SLOTS[i];
+function findDoc(o, depth){
+  if (!o || typeof o !== 'object' || depth > 14) return null;
+  if (o.data && o.data.buildVariants && Array.isArray(o.data.buildVariants.values)) return o;
+  const vals = Array.isArray(o) ? o : Object.values(o);
+  for (const v of vals){ const r = findDoc(v, depth + 1); if (r) return r; }
   return null;
 }
-var HEAD_RE = /^(build overview|strengths and weaknesses|aspects? (&|and) uniques|gear|assigned skills|skill tree|skills|paragon( board| boards)?|stat priority|stats? priority|gems?|runes|rotation|mercenar(y|ies)|build variants|variants|tempering|masterwork(ing)?|witch powers|vampiric powers|enchantments|spirit boons|book of the dead|class mechanic)$/i;
-function splitSections(lines){
-  var out = {_head: []}, cur = '_head';
-  lines.forEach(function(l){
-    var m = HEAD_RE.exec(l);
-    if (m){ cur = m[1].toLowerCase(); if (!out[cur]) out[cur] = []; return; }
-    out[cur].push(l);
+function lexText(node){
+  if (!node) return '';
+  if (typeof node === 'string') return node;
+  if (node.value) return lexText(node.value);
+  if (node.root) return lexText(node.root);
+  if (typeof node.markdown === 'string') return node.markdown.replace(/\*\*/g, '');
+  if (node.type === 'static-data-widget') return node.label || '';
+  if (typeof node.text === 'string') return node.text;
+  const kids = (node.children || []).map(lexText);
+  const t = node.type;
+  if (t === 'listitem') return (node.indent ? '  ' : '') + '- ' + kids.join('').trim() + '\n';
+  if (t === 'paragraph' || t === 'heading' || t === 'tablerow' || t === 'quote') return kids.join('') + '\n';
+  if (t === 'tablecell') return kids.join('').trim() + ' | ';
+  if (t === 'linebreak') return '\n';
+  return kids.join('');
+}
+function cleanText(s){ return String(s || '').replace(/\n{3,}/g, '\n\n').trim(); }
+function variantTitles(doc){
+  const out = {};
+  (doc.content || []).forEach(c => {
+    if (c && c.data && Array.isArray(c.data.childrenVariants))
+      c.data.childrenVariants.forEach(v => { out[v.id] = {title: v.title, desc: cleanText(lexText(v.description))}; });
   });
   return out;
 }
-function isNum(s){ return /^\d{1,3}$/.test(s); }
-
-function parseText(raw, url){
-  var lines = String(raw).split(/\r?\n/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
-  var secs = splitSections(lines);
-  var b = { name:'', cls: detectClass(raw), source: detectSource(url, raw), url: url || '', tags:[], skills:[], gear:[], paragon:[], stats:[], notes:'' };
-
-  var ix = lines.findIndex(function(l){ return /^diablo 4 build$/i.test(l); });
-  if (ix >= 0 && lines[ix+1]) b.name = lines[ix+1];
-  if (!b.name){
-    var t = lines.find(function(l){ return /build/i.test(l) && l.length > 8 && l.length < 90 && !/^(menu|mobalytics)/i.test(l); });
-    b.name = t || (lines[0] || 'Yeni Build');
-  }
-
-  var gearSrc = secs['aspects & uniques'] || secs['aspect & uniques'] || secs['aspects and uniques'] || secs['gear'] || lines;
-  var seen = {};
-  for (var i = 0; i < gearSrc.length - 1; i++){
-    var s = slotMatch(gearSrc[i]);
-    if (s && !slotMatch(gearSrc[i+1]) && !isNum(gearSrc[i+1])){
-      var key = s + '|' + gearSrc[i+1];
-      if (!seen[key]){ seen[key] = 1; b.gear.push({slot:s, name:gearSrc[i+1]}); }
-      i++;
-    }
-  }
-
-  var skSrc = secs['assigned skills'] || secs['skills'] || secs['skill tree'] || null;
-  var skLines = skSrc && skSrc.length ? skSrc : lines;
-  var sseen = {};
-  for (var j = 0; j < skLines.length - 1; j++){
-    var a = skLines[j], n = skLines[j+1];
-    if (isNum(n) && +n >= 1 && +n <= 15 && !isNum(a) && !slotMatch(a) && a.length > 2 && a.length < 40 && /^[A-Z]/.test(a) && !/season|updated|build|tier|guide/i.test(a)){
-      var k = norm(a);
-      if (!sseen[k]){ sseen[k] = 1; b.skills.push({name:a, pts:+n}); }
-      j++;
-    }
-  }
-
-  var pSrc = secs['paragon'] || secs['paragon board'] || secs['paragon boards'] || [];
-  var curBoard = null;
-  pSrc.forEach(function(l){
-    if (/glyph/i.test(l) && curBoard){
-      var m = l.replace(/glyph[:\s-]*/i,'').match(/^(.*?)(?:\s*(?:lvl|level|rank)?\s*(\d{1,3}))?$/i);
-      curBoard.glyph = (m && m[1] || '').trim(); if (m && m[2]) curBoard.level = +m[2];
-    } else if (/board|starting/i.test(l) && l.length < 50){
-      curBoard = {board:l, glyph:'', level:'', note:''}; b.paragon.push(curBoard);
-    } else if (curBoard && !curBoard.glyph && l.length < 40 && /^[A-Z]/.test(l) && !isNum(l)){
-      curBoard.glyph = l;
-    } else if (curBoard && isNum(l) && !curBoard.level){
-      curBoard.level = +l;
-    }
+function docNotes(doc){
+  const seen = new Set(), out = [];
+  (doc.content || []).forEach(c => {
+    const d = c && c.data; if (!d) return;
+    let txt = '';
+    if (d.contentV2) txt = lexText(d.contentV2);
+    else if (d.simplifiedContent) txt = lexText(d.simplifiedContent);
+    else if (d.descriptionParagon) txt = lexText(d.descriptionParagon);
+    txt = cleanText(txt);
+    if (!txt || txt.length < 12 || seen.has(txt)) return;
+    seen.add(txt);
+    out.push({title: d.title || '', text: txt.slice(0, 4000)});
   });
-
-  var stSrc = secs['stat priority'] || secs['stats priority'] || [];
-  b.stats = stSrc.filter(function(l){ return l.length < 60 && !isNum(l); }).slice(0, 15);
-
-  var ov = secs['build overview'];
-  if (ov && ov.length) b.notes = ov.slice(0, 4).join('\n');
-  var sw = secs['strengths and weaknesses'];
-  if (sw && sw.length) b.notes += (b.notes ? '\n\n' : '') + 'Güçlü ve Zayıf Yanlar: ' + sw.slice(0, 8).join('; ');
-  return b;
+  return out.slice(0, 30);
+}
+function subDesc(sk, rank){
+  let d = sk.description || '';
+  (sk.substitutions || []).forEach(x => {
+    const vals = x.values || [];
+    const v = vals[Math.max(0, Math.min(vals.length, rank || 1) - 1)] || vals[0] || '';
+    d = d.split('{' + x.key + '}').join(v);
+  });
+  return d.replace(/\r/g, '').trim();
+}
+function gearType(e){
+  const m = e.modifiers || {};
+  if (e.type === 'charms') return 'charm';
+  if (e.type === 'seals') return 'seal';
+  if (e.type === 'aspects') return 'aspect';
+  if (e.type === 'uniqueItems') return (m.isMythic || (e.entity && e.entity.mythic)) ? 'mythic' : 'unique';
+  return e.type || 'other';
+}
+function ids(list){ return (list || []).filter(Boolean).map(x => ({id: x.id || x.slug, g: !!x.isGreater, mw: !!x.isMasterwork})); }
+function mobaVariant(v, meta){
+  const notes = {};
+  (v.equipmentPriorityList || []).concat(v.talismansPriorityList || []).forEach(e => {
+    const t = e.notes ? cleanText(lexText(e.notes)) : ''; if (t) notes[e.slug] = t;
+  });
+  const gear = [], tal = [];
+  ((v.genericBuilder || {}).slots || []).forEach(s => {
+    const e = s.gameEntity; if (!e || !e.title) return;
+    const m = e.modifiers || {}, type = gearType(e);
+    const it = {
+      slot: s.gameSlotSlug, name: e.title, slug: e.slug, type: type, icon: e.iconUrl || (e.entity && e.entity.iconUrl) || '',
+      chaos: !!(e.entity && e.entity.chaos),
+      stats: ids(m.gearStats), temper: ids(m.temperingStats), implicit: ids(m.implicitStats),
+      transfig: ids(m.transfiguredStats), horadric: ids(m.horadricStats),
+      extra: ids(m.charmStats).concat(ids(m.sealStats)),
+      sockets: (m.socketStats || []).filter(Boolean).map(x => ({slug: x.slug, icon: x.entity && x.entity.iconUrl})),
+      note: notes[e.slug] || ''
+    };
+    if (type === 'charm' || type === 'seal') tal.push(it);
+    else if (['unique','mythic','aspect'].indexOf(type) >= 0) gear.push(it);
+  });
+  const as = v.assignedSkills || {};
+  const counts = {}, types = {}, order = [];
+  ((v.skillTree || {}).skills || []).forEach(x => {
+    const s = x.skill && x.skill.slug; if (!s) return;
+    if (!(s in counts)){ counts[s] = 0; order.push(s); }
+    counts[s]++; types[s] = x.skill.type && x.skill.type.id;
+  });
+  const skills = (as.skills || []).filter(x => x.skill).map(x => {
+    const k = x.skill;
+    return {pos: x.position, slug: k.slug, name: k.name, icon: k.iconUrl, type: k.type && k.type.name, section: k.section && k.section.name,
+      tags: (k.tags || []).map(t => t.name), res: (k.resources || []).map(r => ({n: r.name, v: r.value})),
+      desc: subDesc(k, counts[k.slug] || 1), maxRank: k.maxRank, pts: counts[k.slug] || 0};
+  });
+  const known = {}; skills.forEach(s => { known[s.slug] = s; });
+  const bases = order.filter(s => types[s] === 'basic');
+  const tree = bases.map(s => ({slug: s, name: known[s] ? known[s].name : H(s), pts: counts[s], icon: known[s] ? known[s].icon : MOBA_ICON + 'skills/' + s + '.webp?v1', mods: []}));
+  const passives = [];
+  order.filter(s => types[s] !== 'basic').forEach(s => {
+    const base = bases.filter(b => s.indexOf(b + '-') === 0).sort((a, b) => b.length - a.length)[0];
+    const item = {slug: s, type: types[s], pts: counts[s]};
+    if (base){ item.name = H(s.slice(base.length + 1)); tree.find(t => t.slug === base).mods.push(item); }
+    else { item.name = H(s); passives.push(item); }
+  });
+  const spec = (as.specialization || []).map(k => ({name: k.name, icon: k.iconUrl, desc: subDesc(k, 1)}));
+  const p = v.paragon || {}, cls = (meta.cls || '').toLowerCase();
+  const strip = s => String(s || '').replace(new RegExp('^' + cls + '-'), '');
+  const boards = (p.boards || []).map(b => {
+    const slug = b.board && b.board.slug, short = strip(slug);
+    return {slug: slug, name: short === 'starter-board' ? 'Starting Board' : H(short), x: b.x, y: b.y, rot: ((b.rotation || 0) % 360 + 360) % 360,
+      glyph: b.glyph && b.glyph.slug ? H(strip(b.glyph.slug)) : '', glyphLevel: b.glyphLevel || '', nodes: [], prio: []};
+  });
+  const bySlug = {}; boards.forEach(b => { bySlug[b.slug] = b; });
+  const addNode = (slug, key) => { const m = /^(.*)-x(\d+)-y(\d+)$/.exec(slug || ''); if (m && bySlug[m[1]]) bySlug[m[1]][key].push([+m[2], +m[3]]); };
+  (p.nodes || []).forEach(n => addNode(n.slug, 'nodes'));
+  (p.priorityList || []).forEach(n => addNode(n.slug, 'prio'));
+  const mc = v.mercenary || {};
+  const merc = mc.primaryMercenary ? {
+    primary: H(mc.primaryMercenary.slug), reinf: mc.reinforcementMercenary ? H(mc.reinforcementMercenary.slug) : '',
+    skills: (mc.skillTree || []).map(x => H(x.skill && x.skill.slug)).filter(Boolean),
+    rskill: mc.skill ? H(mc.skill.slug) : ''
+  } : null;
+  return {id: v.id, gear, tal, skills, tree, passives, spec, paragon: {boards}, merc};
+}
+function mobaBuild(doc, url){
+  const tagNames = ((doc.tags || {}).data || []).map(t => t.name || t.title || '').filter(Boolean);
+  let cls = CLASSES.find(c => tagNames.indexOf(c) >= 0) || '';
+  const vt = variantTitles(doc);
+  const first = (doc.data.buildVariants.values || [])[0];
+  if (!cls && first && first.assignedSkills && first.assignedSkills.skills && first.assignedSkills.skills[0]){
+    const cs = first.assignedSkills.skills[0].skill.classSlug; cls = CLASSES.find(c => c.toLowerCase() === cs) || '';
+  }
+  const author = doc.author && doc.author.name;
+  const variants = doc.data.buildVariants.values.map(v => {
+    const x = mobaVariant(v, {cls});
+    x.title = (vt[v.id] && vt[v.id].title) || ('Tür ' + v.id);
+    x.desc = (vt[v.id] && vt[v.id].desc) || '';
+    return x;
+  });
+  return {
+    fmt: 2, name: doc.data.name || 'Mobalytics Build', cls, source: 'Mobalytics', url: url || '',
+    author: author || '', updated: doc.updatedAt || '',
+    tags: tagNames.filter(t => t !== cls && t !== author && t !== 'Verified').slice(0, 8),
+    variants, notes: '', guide: docNotes(doc)
+  };
+}
+function buildFromHtml(html, url){
+  const st = extractState(html);
+  const doc = st && findDoc(st, 0);
+  if (!doc) return null;
+  if (!url){ const m = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i) || html.match(/<meta[^>]+property="og:url"[^>]+content="([^"]+)"/i); if (m) url = m[1]; }
+  return mobaBuild(doc, url);
 }
 
+/* ================= Metin ayrıştırıcı (diğer siteler) ================= */
+function detectSource(url, text){
+  const hay = (url || '') + ' ' + (text || '').slice(0, 3000);
+  for (const s of SOURCES) if (s.re.test(hay)) return s.name;
+  return url ? (url.replace(/^https?:\/\//,'').split('/')[0]) : 'Elle';
+}
+function detectClass(text){
+  let best = '', n = 0;
+  CLASSES.forEach(c => { const m = text.match(new RegExp('\\b' + c + '\\b', 'gi')); if (m && m.length > n){ n = m.length; best = c; } });
+  return best;
+}
+function slotMatch(line){ const l = norm(line); return SLOTS.find(s => norm(s) === l) || null; }
+const HEAD_RE = /^(build overview|strengths and weaknesses|aspects? (&|and) uniques|gear|assigned skills|skill tree|skills|paragon( board| boards)?|stat priority|stats? priority|gems?|runes|rotation|mercenar(y|ies)|build variants|variants|tempering|masterwork(ing)?|class mechanic)$/i;
+function isNum(s){ return /^\d{1,3}$/.test(s); }
+function parseText(raw, url){
+  const lines = String(raw).split(/\r?\n/).map(s => s.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const secs = {_head: []}; let cur = '_head';
+  lines.forEach(l => { const m = HEAD_RE.exec(l); if (m){ cur = m[1].toLowerCase(); secs[cur] = secs[cur] || []; return; } secs[cur].push(l); });
+  const b = {name:'', cls: detectClass(raw), source: detectSource(url, raw), url: url || '', tags:[], skills:[], gear:[], paragon:[], stats:[], notes:''};
+  const ix = lines.findIndex(l => /^diablo 4 build$/i.test(l));
+  if (ix >= 0 && lines[ix+1]) b.name = lines[ix+1];
+  if (!b.name) b.name = lines.find(l => /build/i.test(l) && l.length > 8 && l.length < 90 && !/^(menu|mobalytics)/i.test(l)) || lines[0] || 'Yeni Build';
+  const gearSrc = secs['aspects & uniques'] || secs['aspect & uniques'] || secs['gear'] || lines, seen = {};
+  for (let i = 0; i < gearSrc.length - 1; i++){
+    const s = slotMatch(gearSrc[i]);
+    if (s && !slotMatch(gearSrc[i+1]) && !isNum(gearSrc[i+1])){ const k = s + '|' + gearSrc[i+1]; if (!seen[k]){ seen[k] = 1; b.gear.push({slot:s, name:gearSrc[i+1]}); } i++; }
+  }
+  const skSec = secs['assigned skills'] || secs['skills'] || [];
+  const skLines = skSec.length ? skSec : lines, ss = {};
+  for (let j = 0; j < skLines.length - 1; j++){
+    const a = skLines[j], n = skLines[j+1];
+    if (isNum(n) && +n >= 1 && +n <= 15 && !isNum(a) && !slotMatch(a) && a.length > 2 && a.length < 40 && /^[A-Z]/.test(a) && !/season|updated|build|tier|guide/i.test(a)){
+      if (!ss[norm(a)]){ ss[norm(a)] = 1; b.skills.push({name:a, pts:+n}); } j++;
+    }
+  }
+  let cb = null;
+  (secs['paragon'] || secs['paragon board'] || secs['paragon boards'] || []).forEach(l => {
+    if (/glyph/i.test(l) && cb){ const m = l.replace(/glyph[:\s-]*/i,'').match(/^(.*?)(?:\s*(?:lvl|level|rank)?\s*(\d{1,3}))?$/i); cb.glyph = (m && m[1] || '').trim(); if (m && m[2]) cb.level = +m[2]; }
+    else if (/board|starting/i.test(l) && l.length < 50){ cb = {board:l, glyph:'', level:'', note:''}; b.paragon.push(cb); }
+    else if (cb && !cb.glyph && l.length < 40 && /^[A-Z]/.test(l) && !isNum(l)) cb.glyph = l;
+    else if (cb && isNum(l) && !cb.level) cb.level = +l;
+  });
+  b.stats = (secs['stat priority'] || secs['stats priority'] || []).filter(l => l.length < 60 && !isNum(l)).slice(0, 15);
+  if ((secs['build overview'] || []).length) b.notes = secs['build overview'].slice(0, 4).join('\n');
+  return b;
+}
 function htmlToText(html){
-  var doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('script,style,noscript,svg,nav,footer').forEach(function(n){ n.remove(); });
-  var out = [];
-  (function walk(node){
-    node.childNodes.forEach(function(c){
-      if (c.nodeType === 3){ var t = c.textContent.trim(); if (t) out.push(t); }
-      else if (c.nodeType === 1) walk(c);
-    });
-  })(doc.body || doc.documentElement);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,noscript,svg,nav,footer').forEach(n => n.remove());
+  const out = [];
+  (function walk(node){ node.childNodes.forEach(c => { if (c.nodeType === 3){ const t = c.textContent.trim(); if (t) out.push(t); } else if (c.nodeType === 1) walk(c); }); })(doc.body || doc.documentElement);
   return out.join('\n');
 }
 
-/* ---------- Çekme ---------- */
+/* ================= Ortak görünüm modeli ================= */
+function vIdx(b){ const i = state.vsel[b.id] || 0; return b.variants && b.variants[i] ? i : 0; }
+function V(b){
+  if (b.fmt === 2 && b.variants && b.variants.length) return b.variants[vIdx(b)];
+  return {
+    title: '', desc: '', legacy: true,
+    gear: (b.gear || []).map(g => ({slot: g.slot, name: g.name, type: /aspect/i.test(g.name) ? 'aspect' : 'unique', stats: [], temper: [], sockets: [], implicit: [], transfig: [], horadric: [], extra: []})),
+    tal: [], skills: [], spec: [], passives: [], merc: null,
+    tree: (b.skills || []).map(s => ({slug: s.name, name: s.name, pts: s.pts, mods: []})),
+    paragon: {boards: (b.paragon || []).map(p => ({name: p.board, glyph: p.glyph, glyphLevel: p.level, note: p.note, nodes: [], prio: []}))},
+    stats: b.stats || []
+  };
+}
+function typeClass(t){ return t === 'mythic' ? 't-my' : t === 'unique' ? 't-uq' : t === 'aspect' ? 't-asp' : (t === 'charm' || t === 'seal') ? 't-tal' : ''; }
+function typeName(t){ return {mythic:'Mitik Eşsiz', unique:'Eşsiz', aspect:'Efsanevi Yüz', charm:'Tılsım', seal:'Mühür'}[t] || ''; }
+function slotKey(s){ return norm(s).replace(/\s+/g, '-'); }
+function slotLabel(s){
+  let k = String(s || '');
+  const m = k.match(/^season-\d+-(charm|seal)(?:-(\d+))?$/);
+  if (m) return m[1] === 'seal' ? 'Mühür' : 'Tılsım ' + (m[2] || '');
+  const en = (/-/.test(k) || /^[a-z]/.test(k) ? H(k) : k).replace(/\bDual Wield\b/, 'Dual-Wield').replace(/\bTwo Handed\b/, 'Two-Handed').replace(/\bOff Hand\b/, 'Off-Hand');
+  return tr(en);
+}
+function summary(b){
+  const v = V(b);
+  const core = (v.skills.length ? v.skills.slice().sort((x, y) => (y.pts || 0) - (x.pts || 0)) : v.tree.slice().sort((x, y) => y.pts - x.pts)).slice(0, 3).map(s => tr(s.name));
+  const myth = v.gear.filter(g => g.type === 'mythic').map(g => tr(g.name));
+  const uqs = v.gear.filter(g => g.type === 'unique').map(g => tr(g.name));
+  const asp = v.gear.filter(g => g.type === 'aspect').length;
+  const glyphs = v.paragon.boards.filter(p => p.glyph).map(p => tr(p.glyph) + (p.glyphLevel ? ' (' + p.glyphLevel + ')' : ''));
+  const parts = [];
+  parts.push((b.cls ? clsName(b.cls) + ' buildi' : 'Build') + (core.length ? '; ana yetenekler: ' + core.join(', ') : '') + '.');
+  if (myth.length) parts.push('Mitik eşsizler: ' + myth.join(', ') + '.');
+  if (uqs.length) parts.push('Eşsizler: ' + uqs.join(', ') + '.');
+  if (asp) parts.push(asp + ' efsanevi yüz.');
+  if (v.paragon.boards.length) parts.push(v.paragon.boards.length + ' mükemmeliyet panosu' + (glyphs.length ? ', oymalar: ' + glyphs.join(', ') : '') + '.');
+  if ((v.stats || []).length) parts.push('Özellik önceliği: ' + v.stats.slice(0, 4).map(tr).join(' > ') + '.');
+  return parts.join(' ');
+}
+
+/* ================= Çekme / içe aktarma ================= */
+function addBuild(b){
+  b.id = uid(); b.added = Date.now(); state.builds.unshift(b); persist();
+  closeM('mAdd'); state.open = b.id; state.tab = 'ozet'; state.view = 'detail'; render(); window.scrollTo(0, 0);
+}
+function handleHtml(html, url, msg){
+  const b = buildFromHtml(html, url);
+  if (b){ addBuild(b); toast('Mobalytics verisi alındı: ' + b.variants.length + ' tür'); return; }
+  const text = htmlToText(html);
+  $('fRaw').value = text;
+  fillForm(parseText(text, url), true);
+  if (msg) msg.textContent = 'Yapılandırılmış veri bulunamadı, metinden ayrıştırıldı. Kontrol edip kaydet.';
+}
 function fetchUrl(){
-  var url = $('fUrl').value.trim();
-  var msg = $('fetchMsg');
+  const url = $('fUrl').value.trim(), msg = $('fetchMsg');
   if (!url){ msg.textContent = 'Link gir.'; return; }
-  var w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/,'');
+  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   msg.textContent = 'Çekiliyor...';
-  fetch(w + '/?url=' + encodeURIComponent(url)).then(function(r){
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.text();
-  }).then(function(html){
-    var text = htmlToText(html);
-    $('fRaw').value = text;
-    fillForm(parseText(text, url), true);
-    msg.textContent = 'Çekildi ve ayrıştırıldı. Kontrol edip kaydet.';
-  }).catch(function(e){ msg.textContent = 'Çekilemedi: ' + e.message + '. Metni yapıştırmayı dene.'; });
+  fetch(w + '/?url=' + encodeURIComponent(url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(html => handleHtml(html, url, msg))
+    .catch(e => { msg.textContent = 'Çekilemedi: ' + e.message + '. Sayfayı Ctrl+S ile kaydedip dosya olarak yükleyebilirsin.'; });
+}
+function importHtmlFile(e){
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(html => handleHtml(html, $('fUrl').value.trim(), $('fetchMsg')));
+  e.target.value = '';
 }
 function parseRaw(){
-  var raw = $('fRaw').value;
+  const raw = $('fRaw').value;
   if (!raw.trim()){ toast('Önce metin yapıştır'); return; }
   fillForm(parseText(raw, $('fUrl').value.trim()), true);
   toast('Ayrıştırıldı, kontrol et');
 }
 
-/* ---------- Form ---------- */
+/* ================= Form ================= */
 function fillForm(b, keepRaw){
-  $('fName').value = b.name || '';
-  pickCls(b.cls || '');
-  $('fSrc').value = b.source || '';
+  $('fName').value = b.name || ''; pickCls(b.cls || ''); $('fSrc').value = b.source || '';
   if (b.url) $('fUrl').value = b.url;
   $('fTags').value = (b.tags || []).join(', ');
-  $('fSkills').value = (b.skills || []).map(function(s){ return s.name + ' | ' + s.pts; }).join('\n');
-  $('fGear').value = (b.gear || []).map(function(g){ return g.slot + ' | ' + g.name; }).join('\n');
-  $('fPar').value = (b.paragon || []).map(function(p){ return [p.board, p.glyph, p.level, p.note].join(' | ').replace(/( \| )+$/,''); }).join('\n');
+  $('fSkills').value = (b.skills || []).map(s => s.name + ' | ' + s.pts).join('\n');
+  $('fGear').value = (b.gear || []).map(g => g.slot + ' | ' + g.name).join('\n');
+  $('fPar').value = (b.paragon || []).map(p => [p.board, p.glyph, p.level, p.note].join(' | ').replace(/( \| )+$/,'')).join('\n');
   $('fStats').value = (b.stats || []).join('\n');
   $('fNotes').value = b.notes || '';
   if (!keepRaw) $('fRaw').value = '';
 }
-function lines(id){ return $(id).value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean); }
-function readForm(){
-  return {
-    name: $('fName').value.trim() || 'İsimsiz Build',
-    cls: $('fCls').value, source: $('fSrc').value.trim(), url: $('fUrl').value.trim(),
-    tags: $('fTags').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean),
-    skills: lines('fSkills').map(function(l){ var p = l.split('|'); return {name:p[0].trim(), pts: +(p[1] || 1) || 1}; }),
-    gear: lines('fGear').map(function(l){ var p = l.split('|'); return p.length > 1 ? {slot:p[0].trim(), name:p.slice(1).join('|').trim()} : {slot:'-', name:p[0].trim()}; }),
-    paragon: lines('fPar').map(function(l){ var p = l.split('|').map(function(s){ return s.trim(); }); return {board:p[0], glyph:p[1] || '', level:p[2] || '', note:p[3] || ''}; }),
-    stats: lines('fStats'),
-    notes: $('fNotes').value.trim()
-  };
-}
+function lines(id){ return $(id).value.split('\n').map(s => s.trim()).filter(Boolean); }
 function pickCls(c){
   $('fCls').value = c;
-  $('clsPick').innerHTML = CLASSES.map(function(k){
-    return '<button type="button" class="cbtn' + (k === c ? ' on' : '') + '" style="--c:' + ccol(k) + '" onclick="pickCls(\'' + k + '\')">' + ico(k) + '<span>' + esc(clsName(k)) + '</span></button>';
-  }).join('');
+  $('clsPick').innerHTML = CLASSES.map(k => '<button type="button" class="cbtn' + (k === c ? ' on' : '') + '" style="--c:' + ccol(k) + '" onclick="pickCls(\'' + k + '\')">' + ico(k) + '<span>' + esc(clsName(k)) + '</span></button>').join('');
 }
 function openAdd(id){
   state.editId = id || null;
+  const b = id ? state.builds.find(x => x.id === id) : null;
   $('mAddTitle').textContent = id ? 'Build Düzenle' : 'Build Ekle';
-  $('fetchMsg').textContent = '';
-  $('fUrl').value = '';
-  var b = id ? state.builds.find(function(x){ return x.id === id; }) : {};
+  $('fetchMsg').textContent = ''; $('fUrl').value = '';
+  $('srcBox').classList.toggle('hidden', !!id);
+  $('legacyBox').classList.toggle('hidden', !!(b && b.fmt === 2));
   fillForm(b || {}, false);
   $('mAdd').classList.add('on');
 }
+function legacyFields(){
+  return {
+    skills: lines('fSkills').map(l => { const p = l.split('|'); return {name: p[0].trim(), pts: +(p[1] || 1) || 1}; }),
+    gear: lines('fGear').map(l => { const p = l.split('|'); return p.length > 1 ? {slot: p[0].trim(), name: p.slice(1).join('|').trim()} : {slot: '-', name: p[0].trim()}; }),
+    paragon: lines('fPar').map(l => { const p = l.split('|').map(s => s.trim()); return {board: p[0], glyph: p[1] || '', level: p[2] || '', note: p[3] || ''}; }),
+    stats: lines('fStats')
+  };
+}
 function saveForm(){
-  var b = readForm();
+  const meta = {
+    name: $('fName').value.trim() || 'İsimsiz Build', cls: $('fCls').value, source: $('fSrc').value.trim(),
+    tags: $('fTags').value.split(',').map(s => s.trim()).filter(Boolean), notes: $('fNotes').value.trim()
+  };
   if (state.editId){
-    var i = state.builds.findIndex(function(x){ return x.id === state.editId; });
-    b.id = state.editId; b.added = state.builds[i].added; state.builds[i] = b;
-  } else { b.id = uid(); b.added = Date.now(); state.builds.unshift(b); }
-  persist(); closeM('mAdd'); state.open = b.id; state.view = 'list'; render(); toast('Kaydedildi');
+    const b = state.builds.find(x => x.id === state.editId);
+    Object.assign(b, meta);
+    if (b.fmt !== 2) Object.assign(b, legacyFields());
+    persist(); closeM('mAdd'); render(); toast('Kaydedildi'); return;
+  }
+  addBuild(Object.assign(meta, {url: $('fUrl').value.trim()}, legacyFields()));
+  toast('Kaydedildi');
 }
 function delBuild(id){
   if (!confirm('Bu build silinsin mi?')) return;
-  state.builds = state.builds.filter(function(x){ return x.id !== id; });
-  state.sel = state.sel.filter(function(x){ return x !== id; });
-  if (state.open === id) state.open = null;
-  persist(); render();
+  state.builds = state.builds.filter(x => x.id !== id);
+  state.sel = state.sel.filter(x => x !== id);
+  persist(); goHome();
 }
 function closeM(id){ $(id).classList.remove('on'); }
 function openSettings(){ $('sWorker').value = state.settings.worker || ''; paintLang(); $('mSet').classList.add('on'); }
-function paintLang(){
-  $('lTr').classList.toggle('on', state.settings.lang === 'tr');
-  $('lEn').classList.toggle('on', state.settings.lang === 'en');
-  $('lBoth').classList.toggle('on', !!state.settings.both);
-}
+function paintLang(){ $('lTr').classList.toggle('on', state.settings.lang === 'tr'); $('lEn').classList.toggle('on', state.settings.lang === 'en'); $('lBoth').classList.toggle('on', !!state.settings.both); }
 function setLang(l){ state.settings.lang = l; persistSettings(); paintLang(); render(); }
 function toggleBoth(){ state.settings.both = !state.settings.both; persistSettings(); paintLang(); render(); }
 function saveSettings(){ state.settings.worker = $('sWorker').value.trim(); persistSettings(); closeM('mSet'); toast('Ayarlar kaydedildi'); }
 function exportJson(){
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.builds, null, 2)], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.builds)], {type: 'application/json'}));
   a.download = 'd4-buildler.json'; a.click();
 }
 function importJson(e){
-  var f = e.target.files[0]; if (!f) return;
-  f.text().then(function(t){
-    var arr = JSON.parse(t); if (!Array.isArray(arr)) throw new Error('format');
-    var ids = {}; state.builds.forEach(function(b){ ids[b.id] = 1; });
-    var n = 0;
-    arr.forEach(function(b){ if (b && !ids[b.id]){ state.builds.push(b); n++; } });
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const arr = JSON.parse(t); if (!Array.isArray(arr)) throw new Error('format');
+    const have = new Set(state.builds.map(b => b.id)); let n = 0;
+    arr.forEach(b => { if (b && !have.has(b.id)){ state.builds.push(b); n++; } });
     persist(); render(); toast(n + ' build yüklendi');
-  }).catch(function(){ toast('Geçersiz dosya'); });
+  }).catch(() => toast('Geçersiz dosya'));
 }
 
-/* ---------- Özet ---------- */
-function isUnique(g){ return !/aspect/i.test(g.name || ''); }
-function summary(b){
-  var core = (b.skills || []).slice().sort(function(x, y){ return y.pts - x.pts; }).slice(0, 3).map(function(s){ return tr(s.name); });
-  var uqs = (b.gear || []).filter(isUnique).map(function(g){ return tr(g.name); });
-  var asp = (b.gear || []).length - uqs.length;
-  var glyphs = (b.paragon || []).filter(function(p){ return p.glyph; }).map(function(p){ return tr(p.glyph) + (p.level ? ' (' + p.level + ')' : ''); });
-  var parts = [];
-  parts.push((b.cls ? clsName(b.cls) + ' buildi' : 'Build') + (core.length ? '; ana yetenekler: ' + core.join(', ') : '') + '.');
-  if (uqs.length) parts.push('Eşsizler: ' + uqs.join(', ') + '.');
-  if (asp > 0) parts.push(asp + ' efsanevi yüz.');
-  if ((b.paragon || []).length) parts.push(b.paragon.length + ' mükemmeliyet panosu' + (glyphs.length ? ', oymalar: ' + glyphs.join(', ') : '') + '.');
-  if ((b.stats || []).length) parts.push('Özellik önceliği: ' + b.stats.slice(0, 4).map(tr).join(' > ') + '.');
-  return parts.join(' ');
-}
-
-/* ---------- Görünüm ---------- */
-function setView(v){ state.view = v; render(); }
+/* ================= Yönlendirme ================= */
+function setView(v){ state.view = v; render(); window.scrollTo(0, 0); }
+function goHome(){ state.view = 'list'; state.open = null; render(); window.scrollTo(0, 0); }
 function render(){
-  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.v === state.view); });
+  document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.v === state.view));
   $('selCount').textContent = state.sel.length ? '(' + state.sel.length + ')' : '';
-  $('view').innerHTML = state.view === 'list' ? renderList() : renderCompare();
+  const b = state.open && state.builds.find(x => x.id === state.open);
+  if (state.view === 'detail' && b){ $('mainTabs').classList.add('hidden'); $('view').innerHTML = renderDetail(b); return; }
+  $('mainTabs').classList.remove('hidden');
+  if (state.view === 'detail') state.view = 'list';
+  $('view').innerHTML = state.view === 'compare' ? renderCompare() : renderList();
 }
+
+/* ================= Liste ================= */
 function renderList(){
-  if (!state.builds.length) return '<div class="card empty"><h2>Henüz build yok</h2><p>"Build Ekle" ile bir link ya da sayfa metni ekle.</p></div>';
-  var h = '';
-  if (state.open){
-    var ob = state.builds.find(function(x){ return x.id === state.open; });
-    if (ob) h += renderDetail(ob);
-  }
-  var cnt = {}; state.builds.forEach(function(b){ cnt[b.cls || ''] = (cnt[b.cls || ''] || 0) + 1; });
-  h += '<div class="cbar"><button class="cbtn' + (!state.fCls ? ' on' : '') + '" onclick="setF(\'fCls\',\'\')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Tümü</span><span class="cn">' + state.builds.length + '</span></button>';
-  CLASSES.forEach(function(c){
-    h += '<button class="cbtn' + (state.fCls === c ? ' on' : '') + '" style="--c:' + ccol(c) + '" onclick="setF(\'fCls\',\'' + c + '\')">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="cn">' + (cnt[c] || 0) + '</span></button>';
-  });
+  if (!state.builds.length) return '<div class="card empty"><h2>Henüz build yok</h2><p>"Build Ekle" ile bir Mobalytics linki yapıştır.</p></div>';
+  const cnt = {}; state.builds.forEach(b => { cnt[b.cls || ''] = (cnt[b.cls || ''] || 0) + 1; });
+  let h = '<div class="cbar"><button class="cbtn' + (!state.fCls ? ' on' : '') + '" onclick="setF(\'fCls\',\'\')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Tümü</span><span class="cn">' + state.builds.length + '</span></button>';
+  CLASSES.forEach(c => { h += '<button class="cbtn' + (state.fCls === c ? ' on' : '') + '" style="--c:' + ccol(c) + '" onclick="setF(\'fCls\',\'' + c + '\')">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="cn">' + (cnt[c] || 0) + '</span></button>'; });
   h += '</div>';
-  var tags = {}; state.builds.forEach(function(b){ (b.tags || []).forEach(function(t){ tags[t] = 1; }); });
+  const tags = {}; state.builds.forEach(b => (b.tags || []).forEach(t => { tags[t] = 1; }));
   h += '<div class="fbar"><input id="qBox" placeholder="Ara: build, yetenek, eşsiz... (Türkçe ya da İngilizce)" value="' + esc(state.q) + '" oninput="state.q=this.value;renderGrid()"></div>';
-  var tk = Object.keys(tags);
-  if (tk.length) h += '<div class="fbar">' + [''].concat(tk).map(function(v, i){
-    return '<button class="chip' + (state.fTag === v ? ' on' : '') + '" data-t="' + esc(v) + '" onclick="setF(\'fTag\',this.dataset.t)">' + (i ? esc(v) : 'Tüm etiketler') + '</button>'; }).join('') + '</div>';
+  const tk = Object.keys(tags);
+  if (tk.length) h += '<div class="fbar">' + [''].concat(tk).map((v, i) => '<button class="chip' + (state.fTag === v ? ' on' : '') + '" data-t="' + esc(v) + '" onclick="setF(\'fTag\',this.dataset.t)">' + (i ? esc(tr(v)) : 'Tüm etiketler') + '</button>').join('') + '</div>';
   h += '<div class="mut" style="margin:4px 0">Buildler bu cihazda saklanır. Karşılaştırmak için kartın köşesindeki kutuyu işaretle.</div>';
   return h + '<div id="gridBox">' + gridHtml() + '</div>';
 }
 function setF(k, v){ state[k] = v; render(); }
-function renderGrid(){ var g = $('gridBox'); if (g) g.innerHTML = gridHtml(); }
+function renderGrid(){ const g = $('gridBox'); if (g) g.innerHTML = gridHtml(); }
 function trLower(s){ return String(s || '').toLocaleLowerCase('tr-TR'); }
 function matchQ(b, q){
   if (!q) return true;
-  var en = [b.name, b.cls, b.source, (b.tags || []).join(' '), (b.skills || []).map(function(s){ return s.name; }).join(' '), (b.gear || []).map(function(g){ return g.name; }).join(' ')].join(' ');
-  var t = [clsName(b.cls), (b.skills || []).map(function(s){ return tr(s.name); }).join(' '), (b.gear || []).map(function(g){ return tr(g.name); }).join(' ')].join(' ');
-  var hay = trLower(en + ' ' + t);
-  return trLower(q).split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+  const v = V(b);
+  const names = [b.name, b.cls, clsName(b.cls), b.source, b.author, (b.tags || []).join(' ')]
+    .concat(v.gear.map(g => g.name), v.gear.map(g => tr(g.name)), v.tree.map(s => s.name), v.tree.map(s => tr(s.name)));
+  const hay = trLower(names.join(' '));
+  return trLower(q).split(/\s+/).every(w => hay.indexOf(w) >= 0);
 }
 function cardHtml(b){
-  var on = state.sel.indexOf(b.id) >= 0;
+  const on = state.sel.indexOf(b.id) >= 0, v = V(b);
+  const icons = v.skills.filter(s => s.icon).sort((a, c) => (a.pos || 0) - (c.pos || 0)).slice(0, 6).map(s => s.icon)
+    .concat(v.gear.filter(g => g.icon && g.type !== 'aspect').slice(0, 3).map(g => g.icon));
   return '<div class="card bcard' + (on ? ' sel' : '') + '" style="--c:' + ccol(b.cls) + '" onclick="openBuild(\'' + b.id + '\')">' +
     '<div class="chk" onclick="event.stopPropagation();toggleSel(\'' + b.id + '\')"></div>' +
-    '<span class="cico">' + ico(b.cls) + '</span><div class="tags">' +
-    (b.source ? '<span class="tag src">' + esc(b.source) + '</span>' : '') +
-    (b.tags || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+    '<div class="top">' + ico(b.cls) + '<span>' + esc(clsName(b.cls)) + '</span>' + (b.source ? '<span class="tag src">' + esc(b.source) + '</span>' : '') + '</div>' +
     '<h3>' + esc(b.name) + '</h3>' +
-    '<div class="mut">' + (b.skills || []).length + ' yetenek, ' + (b.gear || []).length + ' eşya, ' + (b.paragon || []).length + ' pano</div></div>';
+    '<div class="mut" style="position:relative">' + (b.author ? esc(b.author) + ' - ' : '') + (b.variants ? b.variants.length + ' tür, ' : '') + v.tree.length + ' yetenek, ' + v.gear.length + ' eşya, ' + v.paragon.boards.length + ' pano</div>' +
+    (icons.length ? '<div class="strip">' + icons.map(u => '<div class="si">' + img(u) + '</div>').join('') + '</div>' : '') +
+    '<div style="position:relative;margin-top:6px">' + (b.tags || []).slice(0, 4).map(t => '<span class="tag">' + esc(tr(t)) + '</span>').join('') + '</div></div>';
 }
 function gridHtml(){
-  var list = state.builds.filter(function(b){
-    return (!state.fCls || b.cls === state.fCls) && (!state.fTag || (b.tags || []).indexOf(state.fTag) >= 0) && matchQ(b, state.q);
-  });
+  const list = state.builds.filter(b => (!state.fCls || b.cls === state.fCls) && (!state.fTag || (b.tags || []).indexOf(state.fTag) >= 0) && matchQ(b, state.q));
   if (!list.length) return '<div class="card empty">Bu filtrede build yok.</div>';
-  var h = '';
-  CLASSES.concat(['']).forEach(function(c){
-    var g = list.filter(function(b){ return (b.cls || '') === c; });
-    if (!g.length) return;
+  let h = '';
+  CLASSES.concat(['']).forEach(c => {
+    const g = list.filter(b => (b.cls || '') === c); if (!g.length) return;
     h += '<div class="ghead" style="--c:' + ccol(c) + '">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="mut">' + g.length + ' build</span></div>';
     h += '<div class="grid">' + g.map(cardHtml).join('') + '</div>';
   });
   return h;
 }
-function openBuild(id){ state.open = state.open === id ? null : id; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function openBuild(id){ state.open = id; state.tab = 'ozet'; state.view = 'detail'; render(); window.scrollTo(0, 0); }
 function toggleSel(id){
-  var i = state.sel.indexOf(id);
+  const i = state.sel.indexOf(id);
   if (i >= 0) state.sel.splice(i, 1); else { if (state.sel.length >= 4){ toast('En fazla 4 build'); return; } state.sel.push(id); }
   render();
 }
+
+/* ================= Detay ================= */
+function curBuild(){ return state.builds.find(x => x.id === state.open); }
+function setTab(t){ state.tab = t; render(); }
+function setVariant(i){ state.vsel[state.open] = i; render(); }
 function renderDetail(b){
-  var h = '<div class="card" style="border-color:' + ccol(b.cls) + '">';
-  h += '<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span style="color:' + ccol(b.cls) + ';margin-top:4px">' + ico(b.cls) + '</span><div>' +
-    '<div class="mut" style="color:' + ccol(b.cls) + '">' + esc(clsName(b.cls)) + (b.source ? ' - ' + esc(b.source) : '') + '</div>' +
-    '<h2 style="font-size:20px;margin-top:2px">' + esc(b.name) + '</h2></div></div>' +
-    '<div class="row">' + (b.url ? '<a class="btn sm" href="' + esc(b.url) + '" target="_blank" rel="noopener">Kaynak</a>' : '') +
+  const v = V(b), c = ccol(b.cls);
+  let h = '<div style="--c:' + c + '">';
+  h += '<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="goHome()">Buildlerim\'e dön</button></div>';
+  h += '<div class="hero"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;position:relative;z-index:1">' +
+    '<div class="emb">' + ico(b.cls) + '</div><div style="flex:1;min-width:0">' +
+    '<div class="mut" style="color:' + c + '">' + esc(clsName(b.cls)) + (b.source ? ' - ' + esc(b.source) : '') + '</div>' +
+    '<h2>' + esc(b.name) + '</h2>' +
+    '<div class="meta">' + (b.author ? 'Hazırlayan: ' + esc(b.author) : '') + (b.updated ? ' - Güncelleme: ' + esc(new Date(b.updated).toLocaleDateString('tr-TR')) : '') + '</div>' +
+    '<div style="margin-top:6px">' + (b.tags || []).map(t => '<span class="tag">' + esc(tr(t)) + '</span>').join('') + '</div>' +
+    '</div></div>';
+  if (b.variants && b.variants.length > 1)
+    h += '<div class="vtabs">' + b.variants.map((x, i) => '<button class="vtab' + (i === vIdx(b) ? ' on' : '') + '" onclick="setVariant(' + i + ')">' + esc(tr(x.title)) + '</button>').join('') + '</div>';
+  h += '<div class="row" style="margin-top:12px;position:relative;z-index:1">' +
+    (b.url ? '<a class="btn sm" href="' + esc(b.url) + '" target="_blank" rel="noopener">Kaynak sayfa</a>' : '') +
     '<button class="btn sm" onclick="openAdd(\'' + b.id + '\')">Düzenle</button>' +
-    '<button class="btn sm" onclick="delBuild(\'' + b.id + '\')">Sil</button>' +
-    '<button class="btn sm" onclick="openBuild(\'' + b.id + '\')">Kapat</button></div></div>';
-  h += '<div class="sec"><h2>Özet</h2><div class="summary">' + esc(summary(b)) + '</div></div>';
-  if ((b.skills || []).length){
-    h += '<div class="sec"><h2>' + 'Yetenekler' + '</h2><div class="skills">' + b.skills.map(function(s){
-      return '<div class="skill"><span>' + nm(s.name) + '</span><span class="pts">' + esc(s.pts) + '</span></div>'; }).join('') + '</div></div>';
-  }
-  if ((b.gear || []).length){
-    h += '<div class="sec"><h2>Ekipman</h2><div class="gear">' + b.gear.map(function(g){
-      var u = isUnique(g), d = dropOf(g.name);
-      return '<div class="slot click' + (u ? ' uq' : '') + '" data-n="' + esc(g.name) + '" onclick="showDrop(this.dataset.n)"><div class="s">' + esc(tr(g.slot)) + ' - ' + (d && d.mythic ? 'Mitik Eşsiz' : u ? 'Eşsiz' : 'Efsanevi Yüz') + '</div><div class="n">' + nm(g.name) + '</div>' + (d ? '<div class="dh">Nereden düşer</div>' : '') + '</div>'; }).join('') + '</div><div class="mut" style="margin-top:6px">Düşme yerini görmek için bir eşyaya dokun.</div></div>';
-  }
-  if ((b.paragon || []).length) h += '<div class="sec"><h2>Mükemmeliyet Panoları</h2>' + renderParagon(b) + '</div>';
-  if ((b.stats || []).length) h += '<div class="sec"><h2>Özellik Önceliği</h2><ol class="list">' + b.stats.map(function(s){ return '<li>' + nm(s) + '</li>'; }).join('') + '</ol></div>';
-  if (b.notes) h += '<div class="sec"><h2>Notlar</h2><div style="white-space:pre-wrap">' + esc(b.notes) + '</div></div>';
+    '<button class="btn sm" onclick="toggleSel(\'' + b.id + '\')">' + (state.sel.indexOf(b.id) >= 0 ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle') + '</button>' +
+    '<button class="btn sm" onclick="delBuild(\'' + b.id + '\')">Sil</button></div></div>';
+
+  const tabs = [['ozet','Özet']];
+  if (v.gear.length) tabs.push(['ekipman','Ekipman']);
+  if (v.tree.length || v.skills.length) tabs.push(['yetenek','Yetenekler']);
+  if (v.paragon.boards.length) tabs.push(['paragon','Mükemmeliyet']);
+  if (v.tal.length) tabs.push(['tilsim','Tılsımlar']);
+  if (v.merc) tabs.push(['asker','Paralı Asker']);
+  if ((b.guide || []).length || b.notes) tabs.push(['rehber','Rehber']);
+  if (!tabs.some(t => t[0] === state.tab)) state.tab = 'ozet';
+  h += '<div class="stabs">' + tabs.map(t => '<button class="stab' + (t[0] === state.tab ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>';
+
+  const T = state.tab;
+  if (T === 'ozet') h += tabSummary(b, v);
+  else if (T === 'ekipman') h += tabGear(b, v);
+  else if (T === 'yetenek') h += tabSkills(b, v);
+  else if (T === 'paragon') h += tabParagon(b, v);
+  else if (T === 'tilsim') h += tabTal(v);
+  else if (T === 'asker') h += tabMerc(v);
+  else if (T === 'rehber') h += tabGuide(b);
   return h + '</div>';
 }
-function renderParagon(b){
-  var openIx = state.pOpen[b.id];
-  var h = '<div class="pchain">';
-  b.paragon.forEach(function(p, i){
-    h += '<div class="pboard' + (openIx === i ? ' on' : '') + '" onclick="togglePar(\'' + b.id + '\',' + i + ')">' +
-      '<div class="pgrid"><div class="psock' + (p.glyph ? '' : ' empty') + '"></div></div>' +
-      '<div class="pn">' + (i + 1) + '. ' + esc(tr(p.board)) + '</div>' +
-      '<div class="pg">' + esc(p.glyph ? tr(p.glyph) : 'Oyma yok') + '</div></div>';
-  });
-  h += '</div>';
-  if (openIx != null && b.paragon[openIx]){
-    var p = b.paragon[openIx];
-    h += '<div class="pdetail"><h3 style="font-size:15px">' + nm(p.board) + '</h3>' +
-      '<div style="margin-top:6px">Oyma: <b>' + (p.glyph ? nm(p.glyph) : '-') + '</b>' + (p.level ? '<span class="lvl">Seviye ' + esc(p.level) + '</span>' : '') + '</div>' +
-      (p.note ? '<div class="mut" style="margin-top:6px">' + esc(p.note) + '</div>' : '') +
-      '<div class="mut" style="margin-top:6px">Pano sırası: ' + (openIx + 1) + ' / ' + b.paragon.length + '</div></div>';
-  } else h += '<div class="mut">Ayrıntı için bir panoya dokun.</div>';
+function tabSummary(b, v){
+  const myth = v.gear.map((g, i) => [g, i]).filter(x => x[0].type === 'mythic');
+  const uq = v.gear.map((g, i) => [g, i]).filter(x => x[0].type === 'unique');
+  const main = v.skills.find(s => s.pos === 1) || v.tree[0];
+  const nodes = v.paragon.boards.reduce((a, p) => a + (p.nodes ? p.nodes.length : 0), 0);
+  let h = '<div class="tiles">' +
+    '<div class="tile"><div class="k">Sınıf</div><div class="v" style="color:var(--c)">' + esc(clsName(b.cls)) + '</div></div>' +
+    (main ? '<div class="tile"><div class="k">Ana yetenek</div><div class="v">' + esc(tr(main.name)) + '</div></div>' : '') +
+    '<div class="tile"><div class="k">Mitik / Eşsiz</div><div class="v">' + myth.length + ' / ' + uq.length + '</div></div>' +
+    '<div class="tile"><div class="k">Efsanevi yüz</div><div class="v">' + v.gear.filter(g => g.type === 'aspect').length + '</div></div>' +
+    '<div class="tile"><div class="k">Pano / düğüm</div><div class="v">' + v.paragon.boards.length + (nodes ? ' / ' + nodes : '') + '</div></div>' +
+    '</div>';
+  h += '<div class="sec"><h3>Özet</h3><div class="summary">' + esc(summary(b)) + '</div></div>';
+  if (v.desc) h += '<div class="sec"><h3>' + esc(tr(v.title)) + '</h3><div class="note">' + esc(v.desc) + '</div></div>';
+  if (v.skills.length) h += '<div class="sec"><h3>Yetenek çubuğu</h3>' + hotbar(v) + '</div>';
+  if (myth.length || uq.length) h += '<div class="sec"><h3>Mitik ve eşsiz eşyalar</h3><div class="icrow">' + myth.concat(uq).map(x => '<div class="icbox ' + typeClass(x[0].type) + '" title="' + esc(tr(x[0].name)) + '" onclick="openItem(\'gear\',' + x[1] + ')">' + img(x[0].icon) + '</div>').join('') + '</div></div>';
+  if (b.notes) h += '<div class="sec"><h3>Notlar</h3><div class="note">' + esc(b.notes) + '</div></div>';
   return h;
 }
-function togglePar(id, i){ state.pOpen[id] = state.pOpen[id] === i ? null : i; render(); }
-
-/* ---------- Karşılaştırma ---------- */
-function renderCompare(){
-  var bs = state.sel.map(function(id){ return state.builds.find(function(b){ return b.id === id; }); }).filter(Boolean);
-  if (bs.length < 2) return '<div class="card empty"><h2>Karşılaştır</h2><p>Buildlerim sekmesinden en az 2 build işaretle.</p></div>';
-  var h = '<div class="card"><div class="legend">Yeşil kenarlı = hepsinde ortak<span style="background:rgba(95,163,106,.4)"></span>aynı<span style="background:rgba(216,66,58,.35)"></span>farklı</div>';
-  h += '<div style="overflow-x:auto"><table><tr><th></th>' + bs.map(function(b){ return '<th style="border-top:2px solid ' + ccol(b.cls) + '">' + esc(b.name) + '<div class="mut" style="font-family:Inter">' + esc(clsName(b.cls)) + ' - ' + esc(b.source) + '</div></th>'; }).join('') + '</tr>';
-
-  var skillSets = bs.map(function(b){ return (b.skills || []).map(function(s){ return norm(s.name); }); });
-  h += '<tr><th>Yetenekler</th>' + bs.map(function(b){
-    return '<td>' + (b.skills || []).map(function(s){
-      var shared = skillSets.every(function(set){ return set.indexOf(norm(s.name)) >= 0; });
-      return '<span class="pill' + (shared ? ' sh' : '') + '" title="' + esc(s.name) + '">' + esc(tr(s.name)) + ' ' + esc(s.pts) + '</span>'; }).join('') + '</td>'; }).join('') + '</tr>';
-
-  var slots = [];
-  bs.forEach(function(b){ (b.gear || []).forEach(function(g){ if (slots.indexOf(g.slot) < 0) slots.push(g.slot); }); });
-  slots.forEach(function(sl){
-    var vals = bs.map(function(b){ var g = (b.gear || []).find(function(x){ return x.slot === sl; }); return g ? g.name : ''; });
-    var same = vals.every(function(v){ return v && norm(v) === norm(vals[0]); });
-    h += '<tr><th>' + esc(tr(sl)) + '</th>' + vals.map(function(v){ return v ? '<td class="click ' + (same ? 'same' : 'diff') + '" data-n="' + esc(v) + '" onclick="showDrop(this.dataset.n)">' + nm(v) + '</td>' : '<td class="diff">-</td>'; }).join('') + '</tr>';
-  });
-
-  var maxP = Math.max.apply(null, bs.map(function(b){ return (b.paragon || []).length; }));
-  for (var i = 0; i < maxP; i++){
-    var raw = bs.map(function(b){ return (b.paragon || [])[i] || null; });
-    var key = raw.map(function(p){ return p ? norm(p.board) + '|' + norm(p.glyph) : ''; });
-    var ps = key.every(function(v){ return v && v === key[0]; });
-    h += '<tr><th>Pano ' + (i + 1) + '</th>' + raw.map(function(p){ return '<td class="' + (ps ? 'same' : 'diff') + '">' + (p ? esc(tr(p.board)) + (p.glyph ? '<br><span class="mut">Oyma: ' + esc(tr(p.glyph)) + '</span>' : '') : '-') + '</td>'; }).join('') + '</tr>';
+function slotHtml(g, i, kind){
+  if (!g) return '<div class="slot empty"><div class="sic"></div><div class="st"><div class="sn">-</div></div></div>';
+  return '<div class="slot ' + typeClass(g.type) + '" onclick="openItem(\'' + kind + '\',' + i + ')"><div class="sic">' + img(g.icon) + '</div>' +
+    '<div class="st"><div class="sl">' + esc(slotLabel(g.slot)) + '</div><div class="sn">' + esc(tr(g.name)) + '</div></div></div>';
+}
+function tabGear(b, v){
+  const idx = {}; v.gear.forEach((g, i) => { idx[slotKey(g.slot)] = i; });
+  const pick = list => list.map(s => { const i = idx[s]; return i == null ? null : [v.gear[i], i]; });
+  const used = new Set(LEFT_SLOTS.concat(RIGHT_SLOTS).filter(s => idx[s] != null).map(s => idx[s]));
+  const others = v.gear.map((g, i) => [g, i]).filter(x => !used.has(x[1]));
+  let h = '';
+  if (!v.legacy){
+    h += '<div class="paper"><div class="pcol">' + pick(LEFT_SLOTS).map(x => x ? slotHtml(x[0], x[1], 'gear') : slotHtml(null)).join('') + '</div>' +
+      '<div class="pcenter"><div class="big">' + ico(b.cls) + '</div><div class="mut" style="text-align:center">' + esc(tr(v.title || '')) + '</div></div>' +
+      '<div class="pcol">' + pick(RIGHT_SLOTS).map(x => x ? slotHtml(x[0], x[1], 'gear') : slotHtml(null)).join('') + '</div></div>';
+    if (others.length) h += '<div class="pweap">' + others.map(x => slotHtml(x[0], x[1], 'gear')).join('') + '</div>';
+  } else {
+    h += '<div class="pweap">' + v.gear.map((g, i) => slotHtml(g, i, 'gear')).join('') + '</div>';
   }
-
-  var stSets = bs.map(function(b){ return (b.stats || []).map(norm); });
-  h += '<tr><th>Özellikler</th>' + bs.map(function(b){
-    return '<td>' + (b.stats || []).map(function(s){
-      var shared = stSets.every(function(set){ return set.indexOf(norm(s)) >= 0; });
-      return '<span class="pill' + (shared ? ' sh' : '') + '">' + esc(tr(s)) + '</span>'; }).join('') + '</td>'; }).join('') + '</tr>';
-  h += '</table></div>';
-
-  var common = skillSets[0].filter(function(s){ return skillSets.every(function(set){ return set.indexOf(s) >= 0; }); });
-  var gearSame = slots.filter(function(sl){
-    var v = bs.map(function(b){ var g = (b.gear || []).find(function(x){ return x.slot === sl; }); return g ? norm(g.name) : ''; });
-    return v[0] && v.every(function(x){ return x === v[0]; });
+  h += '<div class="mut" style="margin-top:10px">Özellikler, tavlama, mücevherler ve nereden düştüğü için bir eşyaya dokun.</div>';
+  return h;
+}
+function hotbar(v){
+  return '<div class="hotbar">' + v.skills.slice().sort((a, b) => (a.pos || 0) - (b.pos || 0)).map(s => {
+    const i = v.skills.indexOf(s);
+    return '<div class="hk" title="' + esc(tr(s.name)) + '" onclick="openSkill(\'as\',' + i + ')">' + img(s.icon) + '<span class="n">' + (s.pos || '') + '</span></div>';
+  }).join('') + '</div>';
+}
+function tabSkills(b, v){
+  let h = '';
+  if (v.skills.length) h += '<div class="sec" style="margin-top:0"><h3>Yetenek çubuğu</h3>' + hotbar(v) + '</div>';
+  if (v.spec.length) h += '<div class="sec"><h3>Sınıf mekaniği</h3>' + v.spec.map((s, i) => '<div class="trow" onclick="openSkill(\'spec\',' + i + ')"><div class="ti">' + img(s.icon) + '</div><div><div class="tn">' + esc(tr(s.name)) + '</div><div class="mut">' + esc(tr(s.desc)) + '</div></div></div>').join('') + '</div>';
+  if (v.tree.length){
+    h += '<div class="sec"><h3>Yetenek ağacı</h3><div class="tree">' + v.tree.map((t, i) =>
+      '<div class="trow" onclick="openSkill(\'tree\',' + i + ')">' + (t.icon ? '<div class="ti">' + img(t.icon) + '</div>' : '') + '<div style="flex:1;min-width:0">' +
+      '<div class="row" style="justify-content:space-between"><span class="tn">' + nm(t.name) + '</span><span class="lvl">' + t.pts + '</span></div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, t.pts / 5 * 100) + '%"></i></div>' +
+      (t.mods.length ? '<div class="mods">' + t.mods.map(m => '<span class="mod' + (m.type === 'talent' ? ' tal' : '') + '">' + esc(tr(m.name)) + '</span>').join('') + '</div>' : '') +
+      '</div></div>').join('') + '</div></div>';
+  }
+  if (v.passives.length) h += '<div class="sec"><h3>Pasifler</h3><div class="mods">' + v.passives.map(p => '<span class="mod tal">' + esc(tr(p.name)) + (p.pts > 1 ? ' ' + p.pts : '') + '</span>').join('') + '</div></div>';
+  return h;
+}
+function rotPt(x, y, rot){ let a = x - 1, c = y - 1; for (let r = 0; r < Math.round(rot / 90) % 4; r++){ const t = a; a = 20 - c; c = t; } return [a, c]; }
+function boardSvg(p, size){
+  const S = size || 10, W = 21 * S;
+  const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
+  const pr = new Set((p.prio || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
+  let s = '<svg class="psvg" viewBox="0 0 ' + W + ' ' + W + '" xmlns="http://www.w3.org/2000/svg"><rect width="' + W + '" height="' + W + '" rx="' + S + '" fill="#0a0807" stroke="#3a2c22"/>';
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++){
+    const k = x + ',' + y;
+    if (pr.has(k)) s += '<rect x="' + (x * S + 0.5) + '" y="' + (y * S + 0.5) + '" width="' + (S - 1) + '" height="' + (S - 1) + '" rx="2" fill="#ecd49a" stroke="#fff6d6" stroke-width=".6"/>';
+    else if (sel.has(k)) s += '<rect x="' + (x * S + 1.2) + '" y="' + (y * S + 1.2) + '" width="' + (S - 2.4) + '" height="' + (S - 2.4) + '" rx="1.5" fill="var(--c)" opacity=".9"/>';
+    else s += '<circle cx="' + (x * S + S / 2) + '" cy="' + (y * S + S / 2) + '" r="' + (S * 0.09) + '" fill="#3a2c22"/>';
+  }
+  [[10,0],[0,10],[20,10],[10,20]].forEach(g => { s += '<rect x="' + (g[0] * S + 1) + '" y="' + (g[1] * S + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" fill="none" stroke="#7a5a36" stroke-dasharray="2 1.5"/>'; });
+  return s + '</svg>';
+}
+function paragonMap(v){
+  const bs = v.paragon.boards.filter(p => typeof p.x === 'number');
+  if (bs.length < 2) return '';
+  const xs = bs.map(p => p.x), ys = bs.map(p => -p.y), minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
+  const cols = Math.max.apply(null, xs) - minX + 1, rows = Math.max.apply(null, ys) - minY + 1, S = 62;
+  let s = '<svg viewBox="0 0 ' + (cols * S) + ' ' + (rows * S) + '" style="width:100%;max-width:' + (cols * 90) + 'px;height:auto" xmlns="http://www.w3.org/2000/svg">';
+  bs.forEach(p => {
+    const i = v.paragon.boards.indexOf(p), x = (p.x - minX) * S, y = (-p.y - minY) * S;
+    s += '<g style="cursor:pointer" onclick="openBoard(' + i + ')"><rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" rx="6" fill="#16100d" stroke="var(--c)" stroke-width="1.5"/>' +
+      '<text x="' + (x + S / 2) + '" y="' + (y + S / 2 - 4) + '" text-anchor="middle" fill="#ecd49a" font-family="Cinzel,serif" font-size="16">' + (i + 1) + '</text>' +
+      '<text x="' + (x + S / 2) + '" y="' + (y + S / 2 + 12) + '" text-anchor="middle" fill="#9c9082" font-size="6.5">' + esc(tr(p.name).slice(0, 18)) + '</text></g>';
   });
-  h += '<div class="sec"><h2>Kısa Sonuç</h2><div class="summary">Ortak yetenek: ' + common.length + ' / ' +
-    Math.max.apply(null, skillSets.map(function(s){ return s.length; })) + '. Aynı ekipman yuvası: ' + gearSame.length + ' / ' + slots.length + '.</div></div>';
-  return h + '</div>';
+  return '<div class="pmap">' + s + '</svg></div>';
+}
+function tabParagon(b, v){
+  let h = paragonMap(v);
+  h += '<div class="pboards">' + v.paragon.boards.map((p, i) =>
+    '<div class="pcard" onclick="openBoard(' + i + ')"><div class="ph"><span class="pn">' + (i + 1) + '. ' + esc(tr(p.name)) + '</span>' + (p.glyphLevel ? '<span class="lvl">' + esc(p.glyphLevel) + '</span>' : '') + '</div>' +
+    '<div class="pg">Oyma: ' + esc(p.glyph ? tr(p.glyph) : '-') + '</div>' +
+    (p.nodes && p.nodes.length ? boardSvg(p, 10) + '<div class="mut" style="margin-top:4px">' + p.nodes.length + ' düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli (altın)' : '') + '</div>' : (p.note ? '<div class="mut">' + esc(p.note) + '</div>' : '')) +
+    '</div>').join('') + '</div>';
+  if (v.paragon.boards.some(p => p.nodes && p.nodes.length)) h += '<div class="mut" style="margin-top:10px">Renkli kareler seçili düğümler, altın kareler build sahibinin öncelikli düğümleri, kesikli kareler pano kapıları. Üstteki harita panoların yerleşimini gösterir.</div>';
+  return h;
+}
+function tabTal(v){
+  return '<div class="pweap" style="margin-top:0">' + v.tal.map((g, i) => slotHtml(g, i, 'tal')).join('') + '</div>' +
+    '<div class="mut" style="margin-top:10px">Ayrıntılar için bir tılsıma dokun.</div>';
+}
+function tabMerc(v){
+  const m = v.merc;
+  return '<div class="tiles"><div class="tile"><div class="k">Ana paralı asker</div><div class="v">' + esc(tr(m.primary)) + '</div></div>' +
+    (m.reinf ? '<div class="tile"><div class="k">Takviye</div><div class="v">' + esc(tr(m.reinf)) + '</div></div>' : '') +
+    (m.rskill ? '<div class="tile"><div class="k">Takviye yeteneği</div><div class="v">' + esc(tr(m.rskill)) + '</div></div>' : '') + '</div>' +
+    '<div class="sec"><h3>Yetenekler</h3><div class="mods">' + m.skills.map(s => '<span class="mod">' + esc(tr(s)) + '</span>').join('') + '</div></div>';
+}
+function tabGuide(b){
+  let h = '';
+  if (b.notes) h += '<div class="note"><h4>Notlarım</h4>' + esc(b.notes) + '</div>';
+  (b.guide || []).forEach(n => { h += '<div class="note">' + (n.title ? '<h4>' + esc(tr(n.title)) + '</h4>' : '') + esc(n.text) + '</div>'; });
+  return h + '<div class="mut">Rehber metinleri build sahibinin yazdığı haliyle (İngilizce) gösterilir.</div>';
 }
 
-/* ---------- Başlangıç ---------- */
+/* ================= Detay pencereleri ================= */
+function openSheet(html, t){ const s = $('sheet'); s.className = 'mbox ' + (t || ''); s.innerHTML = html; $('mSheet').classList.add('on'); }
+function closeSheet(){ closeM('mSheet'); }
+function statRows(list, label){
+  if (!list || !list.length) return '';
+  return '<div class="sh-sec"><h4>' + label + '</h4>' + list.map(s =>
+    '<div class="stat' + (s.g ? ' g' : '') + '"><span class="dia"></span><span style="flex:1">' + esc(statText(s.id)) + '</span>' +
+    (s.g ? '<span class="badge g">Büyük</span>' : '') + (s.mw ? '<span class="badge mw">Usta işleme</span>' : '') + '</div>').join('') + '</div>';
+}
+function itemSheet(b, kind, i){
+  const v = V(b), g = (kind === 'tal' ? v.tal : v.gear)[i]; if (!g) return;
+  let h = '<div class="sh-head"><div class="sh-ic">' + img(g.icon) + '</div><div style="flex:1;min-width:0">' +
+    '<div class="sh-name">' + esc(tr(g.name)) + '</div>' + (tr(g.name) !== g.name ? '<div class="sh-sub">' + esc(g.name) + '</div>' : '') +
+    '<div class="sh-sub">' + esc(typeName(g.type)) + (g.chaos ? ' - Kaos' : '') + ' - ' + esc(slotLabel(g.slot)) + '</div></div>' +
+    '<button class="btn sm" onclick="closeSheet()">Kapat</button></div>';
+  h += statRows(g.implicit, 'Temel özellik');
+  h += statRows(g.stats, 'İstenen özellikler');
+  h += statRows(g.extra, 'Özellikler');
+  h += statRows(g.temper, 'Tavlama');
+  if (g.sockets && g.sockets.length) h += '<div class="sh-sec"><h4>Yuvalar</h4>' + g.sockets.map(s => '<div class="gem"><div class="gi">' + img(s.icon) + '</div><span>' + esc(tr(H(s.slug))) + '</span></div>').join('') + '</div>';
+  h += statRows(g.transfig, 'Dönüşüm');
+  h += statRows(g.horadric, 'Horadrim');
+  if (g.note) h += '<div class="sh-sec"><h4>Build sahibinin notu</h4><div class="desc">' + esc(g.note) + '</div></div>';
+  h += '<div class="sh-sec"><h4>' + (g.type === 'aspect' ? 'Nereden alınır' : 'Nereden düşer') + '</h4>' + dropHtml(g.name) + '</div>';
+  openSheet(h, typeClass(g.type));
+}
+function openItem(kind, i){ const b = curBuild(); if (b) itemSheet(b, kind, i); }
+function openSkill(kind, i){
+  const b = curBuild(); if (!b) return;
+  const v = V(b);
+  let s, mods = [];
+  if (kind === 'as'){ s = v.skills[i]; const t = s && v.tree.find(x => x.slug === s.slug); if (t) mods = t.mods; }
+  else if (kind === 'spec') s = v.spec[i];
+  else { const t = v.tree[i]; if (!t) return; s = Object.assign({}, v.skills.find(x => x.slug === t.slug) || t, {pts: t.pts}); mods = t.mods || []; }
+  if (!s) return;
+  let h = '<div class="sh-head"><div class="sh-ic">' + img(s.icon) + '</div><div style="flex:1;min-width:0">' +
+    '<div class="sh-name">' + esc(tr(s.name)) + '</div>' + (tr(s.name) !== s.name ? '<div class="sh-sub">' + esc(s.name) + '</div>' : '') +
+    '<div class="sh-sub">' + [s.section && tr(s.section), s.type && tr(s.type), s.pts ? 'Kademe ' + s.pts + (s.maxRank ? ' / ' + s.maxRank : '') : ''].filter(Boolean).map(esc).join(' - ') + '</div></div>' +
+    '<button class="btn sm" onclick="closeSheet()">Kapat</button></div>';
+  if (s.tags && s.tags.length) h += '<div style="margin-top:10px">' + s.tags.map(t => '<span class="tag">' + esc(tr(t)) + '</span>').join('') + '</div>';
+  if (s.res && s.res.length) h += '<div class="sh-sec"><h4>Kaynak</h4>' + s.res.map(r => '<div class="stat"><span class="dia"></span><span style="flex:1">' + esc(tr(r.n)) + '</span><b>' + esc(r.v) + '</b></div>').join('') + '</div>';
+  if (s.desc){
+    const d = tr(s.desc);
+    h += '<div class="sh-sec"><h4>Açıklama' + (s.pts ? ' (kademe ' + Math.min(s.pts, s.maxRank || 15) + ')' : '') + '</h4><div class="desc">' + esc(d) + '</div>' +
+      (state.settings.both && d !== s.desc ? '<div class="en" style="margin-top:6px">' + esc(s.desc) + '</div>' : '') + '</div>';
+  }
+  if (mods.length) h += '<div class="sh-sec"><h4>Seçilen geliştirmeler</h4><div class="mods">' + mods.map(m => '<span class="mod' + (m.type === 'talent' ? ' tal' : '') + '">' + esc(tr(m.name)) + '</span>').join('') + '</div></div>';
+  openSheet(h);
+}
+function openBoard(i){
+  const b = curBuild(); if (!b) return;
+  const p = V(b).paragon.boards[i]; if (!p) return;
+  let h = '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="sh-name">' + (i + 1) + '. ' + esc(tr(p.name)) + '</div>' +
+    (tr(p.name) !== p.name ? '<div class="sh-sub">' + esc(p.name) + '</div>' : '') + '</div><button class="btn sm" onclick="closeSheet()">Kapat</button></div>';
+  h += '<div class="sh-sec"><h4>Oyma</h4><div>' + (p.glyph ? nm(p.glyph) : '-') + (p.glyphLevel ? '<span class="lvl">Seviye ' + esc(p.glyphLevel) + '</span>' : '') + '</div></div>';
+  if (p.nodes && p.nodes.length) h += '<div class="sh-sec" style="--c:' + ccol(b.cls) + '">' + boardSvg(p, 16) + '<div class="mut" style="margin-top:6px">' + p.nodes.length + ' seçili düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli' : '') + (typeof p.rot === 'number' ? ' - dönüş ' + p.rot + ' derece' : '') + '</div></div>';
+  if (p.note) h += '<div class="sh-sec"><div class="desc">' + esc(p.note) + '</div></div>';
+  openSheet(h);
+}
+$('mSheet').addEventListener('click', e => { if (e.target.id === 'mSheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeSheet(); closeM('mAdd'); closeM('mSet'); } });
+
+/* ================= Karşılaştırma ================= */
+function renderCompare(){
+  const bs = state.sel.map(id => state.builds.find(b => b.id === id)).filter(Boolean);
+  if (bs.length < 2) return '<div class="card empty"><h2>Karşılaştır</h2><p>Buildlerim sekmesinden en az 2 build işaretle.</p></div>';
+  const vs = bs.map(V);
+  let h = '<div class="card"><div class="legend">Yeşil kenarlı = hepsinde ortak<span style="background:rgba(95,163,106,.4)"></span>aynı<span style="background:rgba(216,66,58,.35)"></span>farklı</div>';
+  h += '<div style="overflow-x:auto"><table><tr><th></th>' + bs.map((b, i) => '<th style="border-top:2px solid ' + ccol(b.cls) + ';cursor:pointer" onclick="openBuild(\'' + b.id + '\')">' + esc(b.name) + '<div class="mut" style="font-family:Inter">' + esc(clsName(b.cls)) + (vs[i].title ? ' - ' + esc(tr(vs[i].title)) : '') + '</div></th>').join('') + '</tr>';
+  const sk = vs.map(v => v.tree.map(s => norm(s.name)));
+  h += '<tr><th>Yetenekler</th>' + vs.map(v => '<td>' + v.tree.map(s => {
+    const shared = sk.every(set => set.indexOf(norm(s.name)) >= 0);
+    return '<span class="pill' + (shared ? ' sh' : '') + '">' + (s.icon ? img(s.icon) : '') + esc(tr(s.name)) + ' ' + s.pts + '</span>'; }).join('') + '</td>').join('') + '</tr>';
+  const slots = [];
+  vs.forEach(v => v.gear.forEach(g => { const k = slotKey(g.slot); if (slots.indexOf(k) < 0) slots.push(k); }));
+  slots.forEach(sl => {
+    const items = vs.map(v => v.gear.find(g => slotKey(g.slot) === sl) || null);
+    const same = items.every(g => g && norm(g.name) === norm(items[0].name));
+    h += '<tr><th>' + esc(slotLabel(items.find(Boolean).slot)) + '</th>' + items.map((g, i) => g
+      ? '<td class="click ' + (same ? 'same' : 'diff') + '" onclick="cmpItem(' + i + ',\'' + esc(sl) + '\')"><div class="cell ' + typeClass(g.type) + '">' + (g.icon ? '<div class="ci">' + img(g.icon) + '</div>' : '') + '<span style="color:var(--t,inherit)">' + esc(tr(g.name)) + '</span></div></td>'
+      : '<td class="diff">-</td>').join('') + '</tr>';
+  });
+  const maxP = Math.max.apply(null, vs.map(v => v.paragon.boards.length));
+  for (let i = 0; i < maxP; i++){
+    const ps = vs.map(v => v.paragon.boards[i] || null);
+    const key = ps.map(p => p ? norm(p.name) + '|' + norm(p.glyph) : '');
+    const same = key.every(k => k && k === key[0]);
+    h += '<tr><th>Pano ' + (i + 1) + '</th>' + ps.map(p => '<td class="' + (same ? 'same' : 'diff') + '">' + (p ? esc(tr(p.name)) + (p.glyph ? '<br><span class="mut">Oyma: ' + esc(tr(p.glyph)) + '</span>' : '') : '-') + '</td>').join('') + '</tr>';
+  }
+  h += '</table></div>';
+  const common = sk[0].filter(s => sk.every(set => set.indexOf(s) >= 0));
+  const gearSame = slots.filter(sl => { const n = vs.map(v => { const g = v.gear.find(x => slotKey(x.slot) === sl); return g ? norm(g.name) : ''; }); return n[0] && n.every(x => x === n[0]); });
+  h += '<div class="sec"><h3>Kısa sonuç</h3><div class="summary">Ortak yetenek: ' + common.length + ' / ' + Math.max.apply(null, sk.map(s => s.length)) + '. Aynı ekipman yuvası: ' + gearSame.length + ' / ' + slots.length + '.</div></div>';
+  return h + '</div>';
+}
+function cmpItem(i, sl){
+  const b = state.builds.find(x => x.id === state.sel[i]); if (!b) return;
+  const gi = V(b).gear.findIndex(g => slotKey(g.slot) === sl); if (gi >= 0) itemSheet(b, 'gear', gi);
+}
+
+/* ================= Başlangıç ================= */
 (function(){
   pickCls('');
   render();
   loadDict();
-  var q = new URLSearchParams(location.search).get('url');
+  const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { parseText: parseText, tr: tr, summary: summary, renderDetail: renderDetail, renderCompare: renderCompare, renderList: renderList, state: state, dropOf: dropOf, buildDropIndex: buildDropIndex, _setDict: function(g, m){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(function(e){ return [norm(e[0]), e[1]]; })); } };
+if (typeof module !== 'undefined') module.exports = { buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+  _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
 </html>
