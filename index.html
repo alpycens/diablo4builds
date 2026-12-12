@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D4 Build Arşivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0a0a; --panel:#161212; --panel2:#1e1818; --line:#3a2c25;
+  --gold:#c9a45c; --gold2:#e8cf96; --red:#9e1b1b; --red2:#d8423a;
+  --txt:#e9e2d6; --mut:#9a8f82; --ok:#5fa36a; --blue:#5b8fd1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2a1210 0%,var(--bg) 55%);color:var(--txt);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Cinzel,serif;color:var(--gold2);letter-spacing:.5px;margin:0}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--txt);background:#0f0c0c;border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(#1a0f0d,#120d0c);position:sticky;top:0;z-index:20}
+header h1{font-size:20px}
+.wrap{max-width:1150px;margin:0 auto;padding:16px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 13px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:linear-gradient(#a32020,#6e1212);border-color:#b8342c;color:#fff}
+.btn.gold{background:linear-gradient(#c9a45c,#8a6a2e);border-color:#e8cf96;color:#1a1208;font-weight:600}
+.btn.sm{padding:5px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mut)}
+.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.bcard{position:relative;cursor:pointer;transition:border-color .15s;border-top:2px solid var(--c,var(--line))}
+.bcard:hover{border-color:var(--gold)}
+.bcard.sel{border-color:var(--red2);box-shadow:0 0 0 1px var(--red2) inset}
+.bcard h3{font-size:16px;margin:4px 0 6px;padding-right:28px}
+.bcard .cico{color:var(--c);position:absolute;left:14px;top:14px}
+.bcard .tags{padding-left:30px;min-height:24px;padding-right:26px}
+.chk{position:absolute;top:12px;right:12px;width:22px;height:22px;border:1px solid var(--gold);border-radius:4px;background:#0f0c0c}
+.bcard.sel .chk{background:var(--red2)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
+.tag.src{color:#aac3e8;border-color:#34496a}
+.mut{color:var(--mut);font-size:13px}
+.sec{margin-top:16px}
+.sec h2{font-size:15px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.skill{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#120e0e;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.pts{min-width:30px;text-align:center;font-weight:600;border-radius:6px;padding:1px 6px;background:#2a1a12;color:var(--gold2)}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.slot{background:#120e0e;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:7px 10px}
+.slot.uq{border-left-color:#c9752a}
+.slot .s{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.6px}
+.slot.uq .n{color:#e9a25a}
+.en{display:block;font-size:11px;color:var(--mut);font-style:italic}
+.pchain{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.pboard{flex:0 0 124px;cursor:pointer;text-align:center}
+.pgrid{width:120px;height:120px;border:1px solid #5a4630;border-radius:6px;background:
+  repeating-linear-gradient(0deg,transparent 0 11px,#2a201a 11px 12px),
+  repeating-linear-gradient(90deg,transparent 0 11px,#2a201a 11px 12px),#110d0b;
+  position:relative;transform:rotate(45deg) scale(.72);transition:all .2s;margin:0 auto}
+.pboard:hover .pgrid,.pboard.on .pgrid{border-color:var(--gold2);box-shadow:0 0 14px rgba(201,164,92,.45)}
+.psock{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  background:radial-gradient(circle,#e04a3a,#5e0f0f);border:2px solid var(--gold);transform:rotate(-45deg)}
+.psock.empty{background:#1a1412;border-color:#5a4630}
+.pboard .pn{font-size:12px;margin-top:-10px;color:var(--txt)}
+.pboard .pg{font-size:11px;color:var(--red2)}
+.pdetail{background:#120e0e;border:1px solid var(--gold);border-radius:10px;padding:12px;margin-top:6px}
+.lvl{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;margin-left:6px}
+.list li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left}
+th{background:#1a1414;color:var(--gold2);font-family:Cinzel,serif;font-weight:600}
+td.same{background:rgba(95,163,106,.12)}
+td.diff{background:rgba(216,66,58,.1)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;margin:2px;font-size:13px;border:1px solid var(--line);background:#120e0e}
+.pill.sh{border-color:var(--ok);color:#a9dcb1}
+.legend{font-size:12px;color:var(--mut);margin:6px 0 10px}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--gold);border-radius:14px;max-width:820px;width:100%;padding:16px}
+.mbox label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:9px 16px;border-radius:8px;display:none;z-index:60}
+.summary{border-left:3px solid var(--gold);padding:8px 12px;background:#120e0e;border-radius:0 8px 8px 0;font-size:14px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.cbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}
+.cbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:82px;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--mut);font-size:12px;line-height:1.2}
+.cbtn .ico{width:28px;height:28px}
+.cbtn.on{color:var(--c,var(--gold2));border-color:var(--c,var(--gold));background:var(--panel2);box-shadow:0 0 12px -4px var(--c,var(--gold))}
+.cbtn .cn{font-size:10px;opacity:.8}
+.cpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cpick .cbtn{min-width:0}
+.ghead{display:flex;align-items:center;gap:8px;margin:18px 0 8px;color:var(--c);font-family:Cinzel,serif;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.ghead .mut{font-family:Inter;margin-left:auto}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fbar input{flex:1;min-width:160px}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:13px}
+.chip.on{color:var(--gold2);border-color:var(--gold)}
+.dstat{font-size:12px;color:var(--mut);margin-bottom:10px}
+.dstat.ok{color:#a9dcb1}
+.slot.click{cursor:pointer}
+.slot.click:hover{border-color:var(--gold)}
+.slot .dh{font-size:11px;color:var(--gold);margin-top:3px}
+td.click{cursor:pointer}
+td.click:hover{outline:1px solid var(--gold)}
+.dbox .dname{font-family:Cinzel,serif;font-size:19px;color:#e9a25a}
+.dbox.mythic .dname{color:#cda1d8}
+.dbox .dh2{margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line);color:var(--gold2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.dbox ul{list-style:none;margin:0;padding:0}
+.dbox li{position:relative;padding-left:16px;margin:7px 0}
+.dbox li::before{content:"";position:absolute;left:3px;top:7px;width:6px;height:6px;transform:rotate(45deg);background:#8a7650}
+.dbox li.boss::before{background:#c0432f}
+.dbox li.dungeon::before{background:#7b5fc2}
+.dbox li.event::before{background:#d08a2c}
+.dbox li.world::before{background:#8a8a7a}
+.dbox li.craft::before{background:#4f7f8c}
+.dbox li .t{display:block;font-weight:600}
+.dbox li .n{display:block;font-size:13px;color:var(--mut)}
+.mtag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid #7a5a86;color:#cda1d8;margin-left:6px;vertical-align:middle}
+@media(max-width:600px){.two{grid-template-columns:1fr}header h1{font-size:17px}.cpick{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>D4 Build Arşivi</h1>
+  <div class="row">
+    <button class="btn gold" onclick="openAdd()">+ Build Ekle</button>
+    <button class="btn sm" onclick="openSettings()">Ayarlar</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="dstat" id="dstat">Türkçe oyun adları yükleniyor...</div>
+  <div class="tabs">
+    <button class="tab on" data-v="list" onclick="setView('list')">Buildlerim</button>
+    <button class="tab" data-v="compare" onclick="setView('compare')">Karşılaştır <span id="selCount"></span></button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<!-- Ekle / Düzenle -->
+<div class="modal" id="mAdd"><div class="mbox">
+  <div class="row" style="justify-content:space-between"><h2 id="mAddTitle">Build Ekle</h2><button class="btn sm" onclick="closeM('mAdd')">Kapat</button></div>
+  <label>Build linki</label>
+  <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="https://mobalytics.gg/diablo-4/builds/..."><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
+  <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
+  <label>veya sayfa metnini yapıştır (sayfada tümünü seç, kopyala)</label>
+  <textarea id="fRaw" placeholder="Build sayfasının metni..."></textarea>
+  <div class="row" style="margin-top:6px"><button class="btn" onclick="parseRaw()">Metni ayrıştır</button></div>
+  <hr style="border-color:var(--line);margin:14px 0">
+  <div class="two">
+    <div><label>Build adı</label><input id="fName"></div>
+    <div><label>Kaynak</label><input id="fSrc"></div>
+  </div>
+  <label>Sınıf</label>
+  <input type="hidden" id="fCls"><div class="cpick" id="clsPick"></div>
+  <label>Etiketler (virgülle)</label><input id="fTags" placeholder="Oyun Sonu, Çukur, Seviye Atlama">
+  <div class="mut" style="margin-top:10px">Aşağıdaki alanlara İngilizce adlar girilir (sitelerdeki gibi). Gösterirken oyundaki Türkçe adlara çevrilir.</div>
+  <label>Yetenekler - her satır: Yetenek adı | puan</label>
+  <textarea id="fSkills"></textarea>
+  <label>Ekipman - her satır: Yuva | Yüz / Eşsiz adı</label>
+  <textarea id="fGear"></textarea>
+  <label>Mükemmeliyet - her satır: Pano | Oyma | Oyma seviyesi | Not</label>
+  <textarea id="fPar"></textarea>
+  <label>Özellik önceliği - her satır bir özellik</label>
+  <textarea id="fStats" style="min-height:60px"></textarea>
+  <label>Notlar</label>
+  <textarea id="fNotes" style="min-height:60px;font-family:Inter,sans-serif"></textarea>
+  <div class="row" style="margin-top:14px;justify-content:flex-end">
+    <button class="btn" onclick="closeM('mAdd')">Vazgeç</button>
+    <button class="btn gold" onclick="saveForm()">Kaydet</button>
+  </div>
+</div></div>
+
+<!-- Ayarlar -->
+<div class="modal" id="mSet"><div class="mbox">
+  <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="btn sm" onclick="closeM('mSet')">Kapat</button></div>
+  <label>Oyun adları</label>
+  <div class="row">
+    <button class="chip" id="lTr" onclick="setLang('tr')">Türkçe (oyun içi)</button>
+    <button class="chip" id="lEn" onclick="setLang('en')">İngilizce</button>
+    <button class="chip" id="lBoth" onclick="toggleBoth()">İngilizcesini altında göster</button>
+  </div>
+  <label>Cloudflare Worker adresi (link ile çekmek için)</label>
+  <input id="sWorker" placeholder="https://d4-proxy.KULLANICI.workers.dev">
+  <div class="mut" style="margin-top:4px">Boş bırakırsan link ile çekme çalışmaz; metin yapıştırma her zaman çalışır.</div>
+  <div class="row" style="margin-top:12px"><button class="btn gold" onclick="saveSettings()">Kaydet</button></div>
+  <hr style="border-color:var(--line);margin:14px 0">
+  <label>Yedek / paylaşım</label>
+  <div class="mut" style="margin-bottom:6px">Buildler sadece bu cihazda saklanır. Arkadaşına göndermek için JSON indir, o da yüklesin.</div>
+  <div class="row">
+    <button class="btn" onclick="exportJson()">JSON indir</button>
+    <label class="btn" style="margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)">JSON yükle<input type="file" accept=".json" style="display:none" onchange="importJson(event)"></label>
+  </div>
+  <div class="mut" style="margin-top:14px">Türkçe adlar oyunun kendi dosyalarından çıkarılmıştır (github.com/Wiramuss/d4-tr). Diablo, Blizzard Entertainment'ın ticari markasıdır.</div>
+</div></div>
+
+<!-- Nereden düşer -->
+<div class="modal" id="mDrop"><div class="mbox dbox" id="dropBox"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- Sabitler ---------- */
+var DICT_URLS = {
+  game: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/game.json',
+  manual: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/manual.json',
+  drops: 'https://cdn.jsdelivr.net/gh/Wiramuss/d4-tr@main/extension/data/drops.json'
+};
+var CLASS_META = {
+  Barbarian:  {tr:'Barbar', c:'#d0613a', p:'<path d="M5 21l10-10"/><path d="M13 5c4-1 7 2 7 6-3 0-5-1-7-3z"/><path d="M13 5l-2 2 4 4 2-2"/>'},
+  Druid:      {tr:'Druid', c:'#6fae4f', p:'<path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19l9-9"/>'},
+  Necromancer:{tr:'Ölüm Büyücüsü', c:'#7fd3c3', p:'<path d="M12 3a7 7 0 0 0-7 7c0 3 2 4 2 6v2h10v-2c0-2 2-3 2-6a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="11" r="1.4"/><circle cx="14.5" cy="11" r="1.4"/><path d="M10 18v3M14 18v3"/>'},
+  Rogue:      {tr:'Haydut', c:'#b07bd8', p:'<path d="M14 3h7v7l-9 9-4-4z"/><path d="M5 14l5 5M7 17l-3 3"/>'},
+  Sorcerer:   {tr:'Büyücü', c:'#5aa0e8', p:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3 0-5 1-8z"/>'},
+  Spiritborn: {tr:'Ruhdoğumlu', c:'#e3b54a', p:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'},
+  Paladin:    {tr:'Paladin', c:'#f0dc9a', p:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M9 11h6"/>'},
+  Warlock:    {tr:'Kara Büyücü', c:'#d8423a', p:'<path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/><path d="M17 8l.6 1.4L19 10l-1.4.6L17 12l-.6-1.4L15 10l1.4-.6z"/>'}
+};
+var CLASSES = Object.keys(CLASS_META);
+var SLOTS = ['Helm','Chest Armor','Gloves','Pants','Boots','Amulet','Ring 1','Ring 2','Ring','Weapon','Offhand','Off-Hand','Focus','Shield','Totem','Two-Handed Weapon','Two-Handed Slashing Weapon','Two-Handed Bludgeoning Weapon','Bludgeoning Weapon','Slashing Weapon','Dual-Wield Weapon 1','Dual-Wield Weapon 2','Ranged Weapon','Main Hand','Polearm','Quarterstaff','Glaive','Flail','Charm','Unique Charm','Talisman','Seal'];
+var SOURCES = [
+  {re:/mobalytics\.gg/i, name:'Mobalytics'},
+  {re:/maxroll\.gg/i, name:'Maxroll'},
+  {re:/d4builds\.gg/i, name:'D4Builds'},
+  {re:/icy-veins\.com/i, name:'Icy Veins'},
+  {re:/d2core\.com/i, name:'D2Core'}
+];
+var KEY = 'd4builds_v1', SKEY = 'd4builds_settings';
+
+/* ---------- Durum ---------- */
+var state = {
+  builds: load(KEY, []),
+  settings: Object.assign({worker:'', lang:'tr', both:false}, load(SKEY, {})),
+  view:'list', sel:[], open:null, pOpen:{}, editId:null, fCls:'', fTag:'', q:''
+};
+var DICT = null, MANUAL = null, DROPS = null, DROPMETA = null;
+
+function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state.builds)); }catch(e){ toast('Kayıt hatası'); } }
+function persistSettings(){ try{ localStorage.setItem(SKEY, JSON.stringify(state.settings)); }catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function $(id){ return document.getElementById(id); }
+function toast(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function(){ t.style.display = 'none'; }, 2200); }
+function norm(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g,' '); }
+
+/* ---------- Türkçe sözlük ---------- */
+function loadDict(){
+  var st = $('dstat');
+  Promise.all([
+    fetch(DICT_URLS.game).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch(DICT_URLS.manual).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }),
+    fetch(DICT_URLS.drops).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+  ]).then(function(res){
+    if (res[2]) buildDropIndex(res[2], res[0]);
+    DICT = new Map(Object.entries(res[0].names || {}));
+    MANUAL = new Map(Object.entries(res[1] || {}).map(function(e){ return [norm(e[0]), e[1]]; }));
+    st.textContent = 'Türkçe oyun adları hazır (' + DICT.size.toLocaleString('tr-TR') + ' ad' + (DROPS ? ', ' + DROPMETA.count + ' eşyanın düşme yeri' : '') + ')';
+    st.className = 'dstat ok';
+    render();
+  }).catch(function(e){
+    st.textContent = 'Türkçe adlar yüklenemedi (' + e.message + '). İngilizce gösteriliyor.';
+  });
+}
+function lookup(s){
+  var k = norm(s).replace(/[’`]/g, "'");
+  if (!k) return null;
+  if (MANUAL && MANUAL.has(k)) return MANUAL.get(k);
+  if (DICT && DICT.has(k)) return DICT.get(k);
+  return null;
+}
+// İngilizce adı oyun içi Türkçe ada çevirir; bulamazsa aynen döner.
+function tr(en){
+  if (!en || state.settings.lang !== 'tr') return en || '';
+  var d = lookup(en);
+  if (d) return d;
+  var s = String(en).trim(), m;
+  // "Ring 1", "Dual-Wield Weapon 2"
+  if ((m = s.match(/^(.*?)\s+(\d)$/)) && lookup(m[1])) return lookup(m[1]) + ' ' + m[2];
+  // "Ceaseless Conduit Board" / "Ceaseless Conduit Paragon Board"
+  if ((m = s.match(/^(.*?)\s+(?:paragon\s+)?board$/i)) && lookup(m[1])) return lookup(m[1]);
+  // "Glyph: Spirit"
+  if ((m = s.match(/^glyph[:\s-]+(.*)$/i)) && lookup(m[1])) return lookup(m[1]);
+  // "+25% Critical Strike Damage", "Attack Speed 15%", "Max Life (x2)"
+  if ((m = s.match(/^([+\-x\d.,%\s\[\]]+)\s*(.+)$/)) && lookup(m[2])) return m[1].trim() + ' ' + lookup(m[2]);
+  if ((m = s.match(/^(.+?)\s*([+\-x\d.,%\s\[\]()]+)$/)) && lookup(m[1])) return lookup(m[1]) + ' ' + m[2].trim();
+  // parantezli ek: "Harlequin Crest (Shako)"
+  if ((m = s.match(/^(.+?)\s*\((.*)\)$/)) && lookup(m[1])) return lookup(m[1]) + ' (' + (lookup(m[2]) || m[2]) + ')';
+  return en;
+}
+// Türkçe + istenirse İngilizcesi altında
+function nm(en){
+  var t = tr(en);
+  var sub = state.settings.both && state.settings.lang === 'tr' && t !== en ? '<span class="en">' + esc(en) + '</span>' : '';
+  return '<span title="' + esc(en) + '">' + esc(t) + '</span>' + sub;
+}
+function clsName(c){ var m = CLASS_META[c]; return m ? (state.settings.lang === 'tr' ? m.tr : c) : 'Sınıf yok'; }
+function ico(cls){ var m = CLASS_META[cls]; return m ? '<svg class="ico" viewBox="0 0 24 24">' + m.p + '</svg>' : '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'; }
+function ccol(cls){ return (CLASS_META[cls] || {}).c || 'var(--gold)'; }
+
+/* ---------- Nereden düşer ---------- */
+// İngilizce/Türkçe adı ortak anahtara indirger (d4-tr build_drops.py fold() ile aynı)
+function fold(s){
+  return String(s || '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+}
+function buildDropIndex(drops, game){
+  var idx = new Map(), items = drops.items || {}, names = (game && game.names) || {};
+  function put(n, it){ var k = n && fold(n); if (k && k.length >= 3 && !idx.has(k)) idx.set(k, it); }
+  Object.keys(items).forEach(function(key){ var it = items[key]; put(it.en || key, it); put(key, it); put(it.tr, it); if (names[key]) put(names[key], it); });
+  DROPS = idx; DROPMETA = Object.assign({count: Object.keys(items).length}, drops.meta || {});
+}
+function dropOf(name){
+  if (!DROPS || !name) return null;
+  var it = DROPS.get(fold(name));
+  if (!it){ var m = String(name).match(/^(.+?)\s*\(.*\)$/); if (m) it = DROPS.get(fold(m[1])); }
+  return it || null;
+}
+function showDrop(name){
+  var it = dropOf(name), h = '';
+  var title = it ? (state.settings.lang === 'tr' ? (it.tr || it.en) : it.en) : tr(name);
+  h += '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="dname">' + esc(title) + (it && it.mythic ? '<span class="mtag">Mitik Eşsiz</span>' : '') + '</div>';
+  if (it && it.tr && it.en && fold(it.tr) !== fold(it.en)) h += '<div class="mut">' + esc(it.en) + '</div>';
+  if (it && it.class_tr && it.class_tr.length) h += '<div class="mut">Yalnızca: ' + esc(it.class_tr.join(', ')) + '</div>';
+  h += '</div><button class="btn sm" onclick="closeM(\'mDrop\')">Kapat</button></div>';
+  if (!it){
+    if (/aspect/i.test(name)) h += '<div class="dh2">Nereden düşer</div><div class="mut">Efsanevi yüzler için düşme verisi yok. Yüzler Güç Kodeksi\'nden ya da efsanevi eşyalardan çıkarılarak alınır.</div>';
+    else if (!DROPS) h += '<div class="dh2">Nereden düşer</div><div class="mut">Düşme verisi henüz yüklenmedi.</div>';
+    else h += '<div class="dh2">Nereden düşer</div><div class="mut">Bu eşya için düşme kaydı bulunamadı. Adın doğru yazıldığını kontrol et.</div>';
+  } else {
+    var li = function(s){ return '<li class="' + esc(s.type) + '"><span class="t">' + esc(s.name_tr) + '</span>' + (s.note_tr ? '<span class="n">' + esc(s.note_tr) + '</span>' : '') + '</li>'; };
+    var drop = it.sources.filter(function(s){ return s.type !== 'craft'; });
+    var craft = it.sources.filter(function(s){ return s.type === 'craft'; });
+    h += '<div class="dh2">Nereden düşer</div><ul>' + (drop.length ? drop.map(li).join('') : '<li class="world"><span class="t">Düşmez, yalnızca üretilir</span></li>') + '</ul>';
+    if (craft.length) h += '<div class="dh2">Üretim</div><ul>' + craft.map(li).join('') + '</ul>';
+    h += '<div class="mut" style="margin-top:12px">Kaynak: Fextralife Diablo 4 Wiki' + (DROPMETA && DROPMETA.patch ? ' - ' + esc(DROPMETA.patch.split(' — ')[0]) : '') + (it.url ? ' - <a href="' + esc(it.url) + '" target="_blank" rel="noopener" style="color:var(--gold)">wiki sayfası</a>' : '') + '</div>';
+  }
+  $('dropBox').className = 'mbox dbox' + (it && it.mythic ? ' mythic' : '');
+  $('dropBox').innerHTML = h;
+  $('mDrop').classList.add('on');
+}
+$('mDrop') && $('mDrop').addEventListener('click', function(e){ if (e.target.id === 'mDrop') closeM('mDrop'); });
+
+/* ---------- Ayrıştırıcı ---------- */
+function detectSource(url, text){
+  var hay = (url || '') + ' ' + (text || '').slice(0, 3000);
+  for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].re.test(hay)) return SOURCES[i].name;
+  return url ? (url.replace(/^https?:\/\//,'').split('/')[0]) : 'Elle';
+}
+function detectClass(text){
+  var best = '', n = 0;
+  CLASSES.forEach(function(c){
+    var m = text.match(new RegExp('\\b' + c + '\\b', 'gi'));
+    if (m && m.length > n){ n = m.length; best = c; }
+  });
+  return best;
+}
+function slotMatch(line){
+  var l = norm(line);
+  for (var i = 0; i < SLOTS.length; i++) if (l === norm(SLOTS[i])) return SLOTS[i];
+  return null;
+}
+var HEAD_RE = /^(build overview|strengths and weaknesses|aspects? (&|and) uniques|gear|assigned skills|skill tree|skills|paragon( board| boards)?|stat priority|stats? priority|gems?|runes|rotation|mercenar(y|ies)|build variants|variants|tempering|masterwork(ing)?|witch powers|vampiric powers|enchantments|spirit boons|book of the dead|class mechanic)$/i;
+function splitSections(lines){
+  var out = {_head: []}, cur = '_head';
+  lines.forEach(function(l){
+    var m = HEAD_RE.exec(l);
+    if (m){ cur = m[1].toLowerCase(); if (!out[cur]) out[cur] = []; return; }
+    out[cur].push(l);
+  });
+  return out;
+}
+function isNum(s){ return /^\d{1,3}$/.test(s); }
+
+function parseText(raw, url){
+  var lines = String(raw).split(/\r?\n/).map(function(s){ return s.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+  var secs = splitSections(lines);
+  var b = { name:'', cls: detectClass(raw), source: detectSource(url, raw), url: url || '', tags:[], skills:[], gear:[], paragon:[], stats:[], notes:'' };
+
+  var ix = lines.findIndex(function(l){ return /^diablo 4 build$/i.test(l); });
+  if (ix >= 0 && lines[ix+1]) b.name = lines[ix+1];
+  if (!b.name){
+    var t = lines.find(function(l){ return /build/i.test(l) && l.length > 8 && l.length < 90 && !/^(menu|mobalytics)/i.test(l); });
+    b.name = t || (lines[0] || 'Yeni Build');
+  }
+
+  var gearSrc = secs['aspects & uniques'] || secs['aspect & uniques'] || secs['aspects and uniques'] || secs['gear'] || lines;
+  var seen = {};
+  for (var i = 0; i < gearSrc.length - 1; i++){
+    var s = slotMatch(gearSrc[i]);
+    if (s && !slotMatch(gearSrc[i+1]) && !isNum(gearSrc[i+1])){
+      var key = s + '|' + gearSrc[i+1];
+      if (!seen[key]){ seen[key] = 1; b.gear.push({slot:s, name:gearSrc[i+1]}); }
+      i++;
+    }
+  }
+
+  var skSrc = secs['assigned skills'] || secs['skills'] || secs['skill tree'] || null;
+  var skLines = skSrc && skSrc.length ? skSrc : lines;
+  var sseen = {};
+  for (var j = 0; j < skLines.length - 1; j++){
+    var a = skLines[j], n = skLines[j+1];
+    if (isNum(n) && +n >= 1 && +n <= 15 && !isNum(a) && !slotMatch(a) && a.length > 2 && a.length < 40 && /^[A-Z]/.test(a) && !/season|updated|build|tier|guide/i.test(a)){
+      var k = norm(a);
+      if (!sseen[k]){ sseen[k] = 1; b.skills.push({name:a, pts:+n}); }
+      j++;
+    }
+  }
+
+  var pSrc = secs['paragon'] || secs['paragon board'] || secs['paragon boards'] || [];
+  var curBoard = null;
+  pSrc.forEach(function(l){
+    if (/glyph/i.test(l) && curBoard){
+      var m = l.replace(/glyph[:\s-]*/i,'').match(/^(.*?)(?:\s*(?:lvl|level|rank)?\s*(\d{1,3}))?$/i);
+      curBoard.glyph = (m && m[1] || '').trim(); if (m && m[2]) curBoard.level = +m[2];
+    } else if (/board|starting/i.test(l) && l.length < 50){
+      curBoard = {board:l, glyph:'', level:'', note:''}; b.paragon.push(curBoard);
+    } else if (curBoard && !curBoard.glyph && l.length < 40 && /^[A-Z]/.test(l) && !isNum(l)){
+      curBoard.glyph = l;
+    } else if (curBoard && isNum(l) && !curBoard.level){
+      curBoard.level = +l;
+    }
+  });
+
+  var stSrc = secs['stat priority'] || secs['stats priority'] || [];
+  b.stats = stSrc.filter(function(l){ return l.length < 60 && !isNum(l); }).slice(0, 15);
+
+  var ov = secs['build overview'];
+  if (ov && ov.length) b.notes = ov.slice(0, 4).join('\n');
+  var sw = secs['strengths and weaknesses'];
+  if (sw && sw.length) b.notes += (b.notes ? '\n\n' : '') + 'Güçlü ve Zayıf Yanlar: ' + sw.slice(0, 8).join('; ');
+  return b;
+}
+
+function htmlToText(html){
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,noscript,svg,nav,footer').forEach(function(n){ n.remove(); });
+  var out = [];
+  (function walk(node){
+    node.childNodes.forEach(function(c){
+      if (c.nodeType === 3){ var t = c.textContent.trim(); if (t) out.push(t); }
+      else if (c.nodeType === 1) walk(c);
+    });
+  })(doc.body || doc.documentElement);
+  return out.join('\n');
+}
+
+/* ---------- Çekme ---------- */
+function fetchUrl(){
+  var url = $('fUrl').value.trim();
+  var msg = $('fetchMsg');
+  if (!url){ msg.textContent = 'Link gir.'; return; }
+  var w = (state.settings.worker || '').replace(/\/$/,'');
+  if (!w){ msg.textContent = 'Ayarlardan Worker adresini gir ya da sayfa metnini aşağıya yapıştır.'; return; }
+  msg.textContent = 'Çekiliyor...';
+  fetch(w + '/?url=' + encodeURIComponent(url)).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function(html){
+    var text = htmlToText(html);
+    $('fRaw').value = text;
+    fillForm(parseText(text, url), true);
+    msg.textContent = 'Çekildi ve ayrıştırıldı. Kontrol edip kaydet.';
+  }).catch(function(e){ msg.textContent = 'Çekilemedi: ' + e.message + '. Metni yapıştırmayı dene.'; });
+}
+function parseRaw(){
+  var raw = $('fRaw').value;
+  if (!raw.trim()){ toast('Önce metin yapıştır'); return; }
+  fillForm(parseText(raw, $('fUrl').value.trim()), true);
+  toast('Ayrıştırıldı, kontrol et');
+}
+
+/* ---------- Form ---------- */
+function fillForm(b, keepRaw){
+  $('fName').value = b.name || '';
+  pickCls(b.cls || '');
+  $('fSrc').value = b.source || '';
+  if (b.url) $('fUrl').value = b.url;
+  $('fTags').value = (b.tags || []).join(', ');
+  $('fSkills').value = (b.skills || []).map(function(s){ return s.name + ' | ' + s.pts; }).join('\n');
+  $('fGear').value = (b.gear || []).map(function(g){ return g.slot + ' | ' + g.name; }).join('\n');
+  $('fPar').value = (b.paragon || []).map(function(p){ return [p.board, p.glyph, p.level, p.note].join(' | ').replace(/( \| )+$/,''); }).join('\n');
+  $('fStats').value = (b.stats || []).join('\n');
+  $('fNotes').value = b.notes || '';
+  if (!keepRaw) $('fRaw').value = '';
+}
+function lines(id){ return $(id).value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean); }
+function readForm(){
+  return {
+    name: $('fName').value.trim() || 'İsimsiz Build',
+    cls: $('fCls').value, source: $('fSrc').value.trim(), url: $('fUrl').value.trim(),
+    tags: $('fTags').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean),
+    skills: lines('fSkills').map(function(l){ var p = l.split('|'); return {name:p[0].trim(), pts: +(p[1] || 1) || 1}; }),
+    gear: lines('fGear').map(function(l){ var p = l.split('|'); return p.length > 1 ? {slot:p[0].trim(), name:p.slice(1).join('|').trim()} : {slot:'-', name:p[0].trim()}; }),
+    paragon: lines('fPar').map(function(l){ var p = l.split('|').map(function(s){ return s.trim(); }); return {board:p[0], glyph:p[1] || '', level:p[2] || '', note:p[3] || ''}; }),
+    stats: lines('fStats'),
+    notes: $('fNotes').value.trim()
+  };
+}
+function pickCls(c){
+  $('fCls').value = c;
+  $('clsPick').innerHTML = CLASSES.map(function(k){
+    return '<button type="button" class="cbtn' + (k === c ? ' on' : '') + '" style="--c:' + ccol(k) + '" onclick="pickCls(\'' + k + '\')">' + ico(k) + '<span>' + esc(clsName(k)) + '</span></button>';
+  }).join('');
+}
+function openAdd(id){
+  state.editId = id || null;
+  $('mAddTitle').textContent = id ? 'Build Düzenle' : 'Build Ekle';
+  $('fetchMsg').textContent = '';
+  $('fUrl').value = '';
+  var b = id ? state.builds.find(function(x){ return x.id === id; }) : {};
+  fillForm(b || {}, false);
+  $('mAdd').classList.add('on');
+}
+function saveForm(){
+  var b = readForm();
+  if (state.editId){
+    var i = state.builds.findIndex(function(x){ return x.id === state.editId; });
+    b.id = state.editId; b.added = state.builds[i].added; state.builds[i] = b;
+  } else { b.id = uid(); b.added = Date.now(); state.builds.unshift(b); }
+  persist(); closeM('mAdd'); state.open = b.id; state.view = 'list'; render(); toast('Kaydedildi');
+}
+function delBuild(id){
+  if (!confirm('Bu build silinsin mi?')) return;
+  state.builds = state.builds.filter(function(x){ return x.id !== id; });
+  state.sel = state.sel.filter(function(x){ return x !== id; });
+  if (state.open === id) state.open = null;
+  persist(); render();
+}
+function closeM(id){ $(id).classList.remove('on'); }
+function openSettings(){ $('sWorker').value = state.settings.worker || ''; paintLang(); $('mSet').classList.add('on'); }
+function paintLang(){
+  $('lTr').classList.toggle('on', state.settings.lang === 'tr');
+  $('lEn').classList.toggle('on', state.settings.lang === 'en');
+  $('lBoth').classList.toggle('on', !!state.settings.both);
+}
+function setLang(l){ state.settings.lang = l; persistSettings(); paintLang(); render(); }
+function toggleBoth(){ state.settings.both = !state.settings.both; persistSettings(); paintLang(); render(); }
+function saveSettings(){ state.settings.worker = $('sWorker').value.trim(); persistSettings(); closeM('mSet'); toast('Ayarlar kaydedildi'); }
+function exportJson(){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.builds, null, 2)], {type:'application/json'}));
+  a.download = 'd4-buildler.json'; a.click();
+}
+function importJson(e){
+  var f = e.target.files[0]; if (!f) return;
+  f.text().then(function(t){
+    var arr = JSON.parse(t); if (!Array.isArray(arr)) throw new Error('format');
+    var ids = {}; state.builds.forEach(function(b){ ids[b.id] = 1; });
+    var n = 0;
+    arr.forEach(function(b){ if (b && !ids[b.id]){ state.builds.push(b); n++; } });
+    persist(); render(); toast(n + ' build yüklendi');
+  }).catch(function(){ toast('Geçersiz dosya'); });
+}
+
+/* ---------- Özet ---------- */
+function isUnique(g){ return !/aspect/i.test(g.name || ''); }
+function summary(b){
+  var core = (b.skills || []).slice().sort(function(x, y){ return y.pts - x.pts; }).slice(0, 3).map(function(s){ return tr(s.name); });
+  var uqs = (b.gear || []).filter(isUnique).map(function(g){ return tr(g.name); });
+  var asp = (b.gear || []).length - uqs.length;
+  var glyphs = (b.paragon || []).filter(function(p){ return p.glyph; }).map(function(p){ return tr(p.glyph) + (p.level ? ' (' + p.level + ')' : ''); });
+  var parts = [];
+  parts.push((b.cls ? clsName(b.cls) + ' buildi' : 'Build') + (core.length ? '; ana yetenekler: ' + core.join(', ') : '') + '.');
+  if (uqs.length) parts.push('Eşsizler: ' + uqs.join(', ') + '.');
+  if (asp > 0) parts.push(asp + ' efsanevi yüz.');
+  if ((b.paragon || []).length) parts.push(b.paragon.length + ' mükemmeliyet panosu' + (glyphs.length ? ', oymalar: ' + glyphs.join(', ') : '') + '.');
+  if ((b.stats || []).length) parts.push('Özellik önceliği: ' + b.stats.slice(0, 4).map(tr).join(' > ') + '.');
+  return parts.join(' ');
+}
+
+/* ---------- Görünüm ---------- */
+function setView(v){ state.view = v; render(); }
+function render(){
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.v === state.view); });
+  $('selCount').textContent = state.sel.length ? '(' + state.sel.length + ')' : '';
+  $('view').innerHTML = state.view === 'list' ? renderList() : renderCompare();
+}
+function renderList(){
+  if (!state.builds.length) return '<div class="card empty"><h2>Henüz build yok</h2><p>"Build Ekle" ile bir link ya da sayfa metni ekle.</p></div>';
+  var h = '';
+  if (state.open){
+    var ob = state.builds.find(function(x){ return x.id === state.open; });
+    if (ob) h += renderDetail(ob);
+  }
+  var cnt = {}; state.builds.forEach(function(b){ cnt[b.cls || ''] = (cnt[b.cls || ''] || 0) + 1; });
+  h += '<div class="cbar"><button class="cbtn' + (!state.fCls ? ' on' : '') + '" onclick="setF(\'fCls\',\'\')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Tümü</span><span class="cn">' + state.builds.length + '</span></button>';
+  CLASSES.forEach(function(c){
+    h += '<button class="cbtn' + (state.fCls === c ? ' on' : '') + '" style="--c:' + ccol(c) + '" onclick="setF(\'fCls\',\'' + c + '\')">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="cn">' + (cnt[c] || 0) + '</span></button>';
+  });
+  h += '</div>';
+  var tags = {}; state.builds.forEach(function(b){ (b.tags || []).forEach(function(t){ tags[t] = 1; }); });
+  h += '<div class="fbar"><input id="qBox" placeholder="Ara: build, yetenek, eşsiz... (Türkçe ya da İngilizce)" value="' + esc(state.q) + '" oninput="state.q=this.value;renderGrid()"></div>';
+  var tk = Object.keys(tags);
+  if (tk.length) h += '<div class="fbar">' + [''].concat(tk).map(function(v, i){
+    return '<button class="chip' + (state.fTag === v ? ' on' : '') + '" data-t="' + esc(v) + '" onclick="setF(\'fTag\',this.dataset.t)">' + (i ? esc(v) : 'Tüm etiketler') + '</button>'; }).join('') + '</div>';
+  h += '<div class="mut" style="margin:4px 0">Buildler bu cihazda saklanır. Karşılaştırmak için kartın köşesindeki kutuyu işaretle.</div>';
+  return h + '<div id="gridBox">' + gridHtml() + '</div>';
+}
+function setF(k, v){ state[k] = v; render(); }
+function renderGrid(){ var g = $('gridBox'); if (g) g.innerHTML = gridHtml(); }
+function trLower(s){ return String(s || '').toLocaleLowerCase('tr-TR'); }
+function matchQ(b, q){
+  if (!q) return true;
+  var en = [b.name, b.cls, b.source, (b.tags || []).join(' '), (b.skills || []).map(function(s){ return s.name; }).join(' '), (b.gear || []).map(function(g){ return g.name; }).join(' ')].join(' ');
+  var t = [clsName(b.cls), (b.skills || []).map(function(s){ return tr(s.name); }).join(' '), (b.gear || []).map(function(g){ return tr(g.name); }).join(' ')].join(' ');
+  var hay = trLower(en + ' ' + t);
+  return trLower(q).split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+}
+function cardHtml(b){
+  var on = state.sel.indexOf(b.id) >= 0;
+  return '<div class="card bcard' + (on ? ' sel' : '') + '" style="--c:' + ccol(b.cls) + '" onclick="openBuild(\'' + b.id + '\')">' +
+    '<div class="chk" onclick="event.stopPropagation();toggleSel(\'' + b.id + '\')"></div>' +
+    '<span class="cico">' + ico(b.cls) + '</span><div class="tags">' +
+    (b.source ? '<span class="tag src">' + esc(b.source) + '</span>' : '') +
+    (b.tags || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+    '<h3>' + esc(b.name) + '</h3>' +
+    '<div class="mut">' + (b.skills || []).length + ' yetenek, ' + (b.gear || []).length + ' eşya, ' + (b.paragon || []).length + ' pano</div></div>';
+}
+function gridHtml(){
+  var list = state.builds.filter(function(b){
+    return (!state.fCls || b.cls === state.fCls) && (!state.fTag || (b.tags || []).indexOf(state.fTag) >= 0) && matchQ(b, state.q);
+  });
+  if (!list.length) return '<div class="card empty">Bu filtrede build yok.</div>';
+  var h = '';
+  CLASSES.concat(['']).forEach(function(c){
+    var g = list.filter(function(b){ return (b.cls || '') === c; });
+    if (!g.length) return;
+    h += '<div class="ghead" style="--c:' + ccol(c) + '">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="mut">' + g.length + ' build</span></div>';
+    h += '<div class="grid">' + g.map(cardHtml).join('') + '</div>';
+  });
+  return h;
+}
+function openBuild(id){ state.open = state.open === id ? null : id; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleSel(id){
+  var i = state.sel.indexOf(id);
+  if (i >= 0) state.sel.splice(i, 1); else { if (state.sel.length >= 4){ toast('En fazla 4 build'); return; } state.sel.push(id); }
+  render();
+}
+function renderDetail(b){
+  var h = '<div class="card" style="border-color:' + ccol(b.cls) + '">';
+  h += '<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span style="color:' + ccol(b.cls) + ';margin-top:4px">' + ico(b.cls) + '</span><div>' +
+    '<div class="mut" style="color:' + ccol(b.cls) + '">' + esc(clsName(b.cls)) + (b.source ? ' - ' + esc(b.source) : '') + '</div>' +
+    '<h2 style="font-size:20px;margin-top:2px">' + esc(b.name) + '</h2></div></div>' +
+    '<div class="row">' + (b.url ? '<a class="btn sm" href="' + esc(b.url) + '" target="_blank" rel="noopener">Kaynak</a>' : '') +
+    '<button class="btn sm" onclick="openAdd(\'' + b.id + '\')">Düzenle</button>' +
+    '<button class="btn sm" onclick="delBuild(\'' + b.id + '\')">Sil</button>' +
+    '<button class="btn sm" onclick="openBuild(\'' + b.id + '\')">Kapat</button></div></div>';
+  h += '<div class="sec"><h2>Özet</h2><div class="summary">' + esc(summary(b)) + '</div></div>';
+  if ((b.skills || []).length){
+    h += '<div class="sec"><h2>' + 'Yetenekler' + '</h2><div class="skills">' + b.skills.map(function(s){
+      return '<div class="skill"><span>' + nm(s.name) + '</span><span class="pts">' + esc(s.pts) + '</span></div>'; }).join('') + '</div></div>';
+  }
+  if ((b.gear || []).length){
+    h += '<div class="sec"><h2>Ekipman</h2><div class="gear">' + b.gear.map(function(g){
+      var u = isUnique(g), d = dropOf(g.name);
+      return '<div class="slot click' + (u ? ' uq' : '') + '" data-n="' + esc(g.name) + '" onclick="showDrop(this.dataset.n)"><div class="s">' + esc(tr(g.slot)) + ' - ' + (d && d.mythic ? 'Mitik Eşsiz' : u ? 'Eşsiz' : 'Efsanevi Yüz') + '</div><div class="n">' + nm(g.name) + '</div>' + (d ? '<div class="dh">Nereden düşer</div>' : '') + '</div>'; }).join('') + '</div><div class="mut" style="margin-top:6px">Düşme yerini görmek için bir eşyaya dokun.</div></div>';
+  }
+  if ((b.paragon || []).length) h += '<div class="sec"><h2>Mükemmeliyet Panoları</h2>' + renderParagon(b) + '</div>';
+  if ((b.stats || []).length) h += '<div class="sec"><h2>Özellik Önceliği</h2><ol class="list">' + b.stats.map(function(s){ return '<li>' + nm(s) + '</li>'; }).join('') + '</ol></div>';
+  if (b.notes) h += '<div class="sec"><h2>Notlar</h2><div style="white-space:pre-wrap">' + esc(b.notes) + '</div></div>';
+  return h + '</div>';
+}
+function renderParagon(b){
+  var openIx = state.pOpen[b.id];
+  var h = '<div class="pchain">';
+  b.paragon.forEach(function(p, i){
+    h += '<div class="pboard' + (openIx === i ? ' on' : '') + '" onclick="togglePar(\'' + b.id + '\',' + i + ')">' +
+      '<div class="pgrid"><div class="psock' + (p.glyph ? '' : ' empty') + '"></div></div>' +
+      '<div class="pn">' + (i + 1) + '. ' + esc(tr(p.board)) + '</div>' +
+      '<div class="pg">' + esc(p.glyph ? tr(p.glyph) : 'Oyma yok') + '</div></div>';
+  });
+  h += '</div>';
+  if (openIx != null && b.paragon[openIx]){
+    var p = b.paragon[openIx];
+    h += '<div class="pdetail"><h3 style="font-size:15px">' + nm(p.board) + '</h3>' +
+      '<div style="margin-top:6px">Oyma: <b>' + (p.glyph ? nm(p.glyph) : '-') + '</b>' + (p.level ? '<span class="lvl">Seviye ' + esc(p.level) + '</span>' : '') + '</div>' +
+      (p.note ? '<div class="mut" style="margin-top:6px">' + esc(p.note) + '</div>' : '') +
+      '<div class="mut" style="margin-top:6px">Pano sırası: ' + (openIx + 1) + ' / ' + b.paragon.length + '</div></div>';
+  } else h += '<div class="mut">Ayrıntı için bir panoya dokun.</div>';
+  return h;
+}
+function togglePar(id, i){ state.pOpen[id] = state.pOpen[id] === i ? null : i; render(); }
+
+/* ---------- Karşılaştırma ---------- */
+function renderCompare(){
+  var bs = state.sel.map(function(id){ return state.builds.find(function(b){ return b.id === id; }); }).filter(Boolean);
+  if (bs.length < 2) return '<div class="card empty"><h2>Karşılaştır</h2><p>Buildlerim sekmesinden en az 2 build işaretle.</p></div>';
+  var h = '<div class="card"><div class="legend">Yeşil kenarlı = hepsinde ortak<span style="background:rgba(95,163,106,.4)"></span>aynı<span style="background:rgba(216,66,58,.35)"></span>farklı</div>';
+  h += '<div style="overflow-x:auto"><table><tr><th></th>' + bs.map(function(b){ return '<th style="border-top:2px solid ' + ccol(b.cls) + '">' + esc(b.name) + '<div class="mut" style="font-family:Inter">' + esc(clsName(b.cls)) + ' - ' + esc(b.source) + '</div></th>'; }).join('') + '</tr>';
+
+  var skillSets = bs.map(function(b){ return (b.skills || []).map(function(s){ return norm(s.name); }); });
+  h += '<tr><th>Yetenekler</th>' + bs.map(function(b){
+    return '<td>' + (b.skills || []).map(function(s){
+      var shared = skillSets.every(function(set){ return set.indexOf(norm(s.name)) >= 0; });
+      return '<span class="pill' + (shared ? ' sh' : '') + '" title="' + esc(s.name) + '">' + esc(tr(s.name)) + ' ' + esc(s.pts) + '</span>'; }).join('') + '</td>'; }).join('') + '</tr>';
+
+  var slots = [];
+  bs.forEach(function(b){ (b.gear || []).forEach(function(g){ if (slots.indexOf(g.slot) < 0) slots.push(g.slot); }); });
+  slots.forEach(function(sl){
+    var vals = bs.map(function(b){ var g = (b.gear || []).find(function(x){ return x.slot === sl; }); return g ? g.name : ''; });
+    var same = vals.every(function(v){ return v && norm(v) === norm(vals[0]); });
+    h += '<tr><th>' + esc(tr(sl)) + '</th>' + vals.map(function(v){ return v ? '<td class="click ' + (same ? 'same' : 'diff') + '" data-n="' + esc(v) + '" onclick="showDrop(this.dataset.n)">' + nm(v) + '</td>' : '<td class="diff">-</td>'; }).join('') + '</tr>';
+  });
+
+  var maxP = Math.max.apply(null, bs.map(function(b){ return (b.paragon || []).length; }));
+  for (var i = 0; i < maxP; i++){
+    var raw = bs.map(function(b){ return (b.paragon || [])[i] || null; });
+    var key = raw.map(function(p){ return p ? norm(p.board) + '|' + norm(p.glyph) : ''; });
+    var ps = key.every(function(v){ return v && v === key[0]; });
+    h += '<tr><th>Pano ' + (i + 1) + '</th>' + raw.map(function(p){ return '<td class="' + (ps ? 'same' : 'diff') + '">' + (p ? esc(tr(p.board)) + (p.glyph ? '<br><span class="mut">Oyma: ' + esc(tr(p.glyph)) + '</span>' : '') : '-') + '</td>'; }).join('') + '</tr>';
+  }
+
+  var stSets = bs.map(function(b){ return (b.stats || []).map(norm); });
+  h += '<tr><th>Özellikler</th>' + bs.map(function(b){
+    return '<td>' + (b.stats || []).map(function(s){
+      var shared = stSets.every(function(set){ return set.indexOf(norm(s)) >= 0; });
+      return '<span class="pill' + (shared ? ' sh' : '') + '">' + esc(tr(s)) + '</span>'; }).join('') + '</td>'; }).join('') + '</tr>';
+  h += '</table></div>';
+
+  var common = skillSets[0].filter(function(s){ return skillSets.every(function(set){ return set.indexOf(s) >= 0; }); });
+  var gearSame = slots.filter(function(sl){
+    var v = bs.map(function(b){ var g = (b.gear || []).find(function(x){ return x.slot === sl; }); return g ? norm(g.name) : ''; });
+    return v[0] && v.every(function(x){ return x === v[0]; });
+  });
+  h += '<div class="sec"><h2>Kısa Sonuç</h2><div class="summary">Ortak yetenek: ' + common.length + ' / ' +
+    Math.max.apply(null, skillSets.map(function(s){ return s.length; })) + '. Aynı ekipman yuvası: ' + gearSame.length + ' / ' + slots.length + '.</div></div>';
+  return h + '</div>';
+}
+
+/* ---------- Başlangıç ---------- */
+(function(){
+  pickCls('');
+  render();
+  loadDict();
+  var q = new URLSearchParams(location.search).get('url');
+  if (q){ openAdd(); $('fUrl').value = q; if (state.settings.worker) fetchUrl(); }
+})();
+if (typeof module !== 'undefined') module.exports = { parseText: parseText, tr: tr, summary: summary, renderDetail: renderDetail, renderCompare: renderCompare, renderList: renderList, state: state, dropOf: dropOf, buildDropIndex: buildDropIndex, _setDict: function(g, m){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(function(e){ return [norm(e[0]), e[1]]; })); } };
+</script>
+</body>
+</html>
