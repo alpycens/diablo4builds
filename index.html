@@ -185,9 +185,9 @@ td.click:hover{outline:1px solid var(--gold)}
     <button class="chip" id="lEn" onclick="setLang('en')">İngilizce</button>
     <button class="chip" id="lBoth" onclick="toggleBoth()">İngilizcesini altında göster</button>
   </div>
-  <label>Cloudflare Worker adresi (link ile çekmek için)</label>
-  <input id="sWorker" placeholder="https://d4-proxy.KULLANICI.workers.dev">
-  <div class="mut" style="margin-top:4px">Boş bırakırsan link ile çekme çalışmaz; metin yapıştırma her zaman çalışır.</div>
+  <label>Özel Worker adresi (isteğe bağlı)</label>
+  <input id="sWorker" placeholder="Boş bırak: varsayılan sunucu kullanılır">
+  <div class="mut" style="margin-top:4px">Normalde boş kalır. Sadece kendi Worker'ını kullanmak istersen doldur.</div>
   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="saveSettings()">Kaydet</button></div>
   <hr style="border-color:var(--line);margin:14px 0">
   <label>Yedek / paylaşım</label>
@@ -232,6 +232,7 @@ var SOURCES = [
   {re:/d2core\.com/i, name:'D2Core'}
 ];
 var KEY = 'd4builds_v1', SKEY = 'd4builds_settings';
+var DEFAULT_WORKER = 'https://d4-proxy.alpycensuk.workers.dev';
 
 /* ---------- Durum ---------- */
 var state = {
@@ -455,8 +456,7 @@ function fetchUrl(){
   var url = $('fUrl').value.trim();
   var msg = $('fetchMsg');
   if (!url){ msg.textContent = 'Link gir.'; return; }
-  var w = (state.settings.worker || '').replace(/\/$/,'');
-  if (!w){ msg.textContent = 'Ayarlardan Worker adresini gir ya da sayfa metnini aşağıya yapıştır.'; return; }
+  var w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/,'');
   msg.textContent = 'Çekiliyor...';
   fetch(w + '/?url=' + encodeURIComponent(url)).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -739,7 +739,7 @@ function renderCompare(){
   render();
   loadDict();
   var q = new URLSearchParams(location.search).get('url');
-  if (q){ openAdd(); $('fUrl').value = q; if (state.settings.worker) fetchUrl(); }
+  if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
 if (typeof module !== 'undefined') module.exports = { parseText: parseText, tr: tr, summary: summary, renderDetail: renderDetail, renderCompare: renderCompare, renderList: renderList, state: state, dropOf: dropOf, buildDropIndex: buildDropIndex, _setDict: function(g, m){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(function(e){ return [norm(e[0]), e[1]]; })); } };
 </script>
