@@ -750,7 +750,32 @@ function addBuild(b){
   b.id = uid(); b.added = Date.now(); state.builds.unshift(b); persist();
   closeM('mAdd'); state.open = b.id; state.tab = 'ozet'; state.view = 'detail'; render(); window.scrollTo(0, 0);
 }
+// Maxroll: rehber sayfasından planlayıcı numaralarını bul, planlayıcı verisini çek, inceleme dosyası indir
+function maxrollIds(html){
+  const ids = new Set(); let m;
+  const res = [/\/d4\/planner\/([a-z0-9]{6,12})/gi, /profiles\/d4\/([a-z0-9]{6,12})/gi, /data-d4-profile=["']([a-z0-9]{6,12})/gi, /"profileId"\s*:\s*"([a-z0-9]{6,12})"/gi, /d4planner[^"'<>]{0,40}?[#/=]([a-z0-9]{8})\b/gi];
+  res.forEach(re => { while ((m = re.exec(html))) ids.add(m[1]); });
+  return Array.from(ids);
+}
+function downloadText(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function handleMaxroll(html, url, msg){
+  const ids = /\/d4\/planner\/([a-z0-9]+)/i.test(url) ? [url.match(/\/d4\/planner\/([a-z0-9]+)/i)[1]] : maxrollIds(html);
+  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
+  msg.innerHTML = 'Maxroll sayfası alındı. Planlayıcı numarası: ' + (ids.length ? esc(ids.join(', ')) : 'bulunamadı') + '. Veri hazırlanıyor...';
+  Promise.all(ids.slice(0, 3).map(id => fetch(w + '/?url=' + encodeURIComponent('https://planners.maxroll.gg/profiles/d4/' + id)).then(r => r.text()).catch(e => 'HATA: ' + e.message)))
+    .then(datas => {
+      const pack = {kaynak: url, tarih: new Date().toISOString(), planlayici: ids.map((id, i) => ({id, veri: datas[i]})),
+        sayfa: ids.length ? '' : html.slice(0, 900000)};
+      downloadText('maxroll-ornek.json', JSON.stringify(pack));
+      msg.innerHTML = '<b style="color:var(--gold2)">Maxroll okuyucusu henüz hazır değil.</b><br>"maxroll-ornek.json" adlı dosya indirildi. Bu dosyayı Claude\'a gönder, Maxroll okuyucusunu buna göre yazacak.';
+    });
+}
 function handleHtml(html, url, msg){
+  if (/maxroll\.gg/i.test(url || '') && msg){ handleMaxroll(html, url, msg); return; }
   const b = buildFromHtml(html, url);
   if (b){ addBuild(b); toast('Mobalytics verisi alındı: ' + b.variants.length + ' tür'); return; }
   const kb = Math.round(html.length / 1024);
