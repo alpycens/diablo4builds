@@ -72,6 +72,9 @@ header h1{font-size:20px;cursor:pointer;background:linear-gradient(180deg,#f3dfa
 .bcard .top{display:flex;align-items:center;gap:8px;color:var(--c);font-size:12px;position:relative}
 .chk{position:absolute;top:12px;right:12px;width:24px;height:24px;border:1px solid var(--gold);border-radius:5px;background:#0d0a09;z-index:2}
 .bcard.sel .chk{background:var(--red2)}
+.del{position:absolute;right:10px;bottom:10px;z-index:2;padding:3px 9px;font-size:12px;border-radius:6px;border:1px solid #5a2a22;background:#1a0d0b;color:#d88a80}
+.del:hover{border-color:var(--red2);color:#fff;background:#5e0f0f}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--red2);border-radius:10px;background:#1a0d0b;margin-bottom:10px}
 .strip{display:flex;gap:4px;margin-top:8px;position:relative;flex-wrap:wrap}
 .strip .si{width:30px;height:30px;border-radius:6px;background:#0d0a09;border:1px solid var(--line);padding:2px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
@@ -226,6 +229,11 @@ td.click{cursor:pointer}
 .tslot:hover{filter:brightness(1.25)}
 .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 /* karakter silüeti */
+.sic,.sh-ic,.icbox,.hk,.skf,.tslot .in,.si,.ti,.ci,.gi{position:relative}
+.ini{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:700;color:var(--t,var(--gold2));font-size:15px;letter-spacing:.5px;text-shadow:0 0 6px rgba(0,0,0,.9)}
+.noimg .ini{display:flex}
+.trbtn{margin-top:8px}
+.trnote{font-size:11px;color:var(--mut);margin-top:6px}
 .pcenter .doll{width:100%;max-width:190px;height:auto;color:var(--c)}
 
 @media(max-width:640px){
@@ -353,7 +361,7 @@ const state = {
   settings: Object.assign({worker:'', lang:'tr', both:false}, load(SKEY, {})),
   view:'list', sel:[], open:null, tab:'ozet', vsel:{}, editId:null, fCls:'', fTag:'', q:''
 };
-let DICT = null, MANUAL = null, DROPS = null, DROPMETA = null, TRX = null;
+let DICT = null, MANUAL = null, DROPS = null, DROPMETA = null, TRX = null, PBOARDS = null;
 
 function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state.builds)); }catch(e){ toast('Kayıt hatası: depolama dolu olabilir'); } }
@@ -366,10 +374,15 @@ function norm(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g,' '
 function H(slug){
   return String(slug || '').split('-').filter(Boolean).map((w, i) => (i && SMALL[w]) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
-function img(url, cls){ return url ? '<img class="ic ' + (cls || '') + '" src="' + esc(url) + '" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="imgFail(this)">' : ''; }
+function initials(name){ return String(name || '').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9 ]/g, '').split(/\s+/).filter(w => w.length > 2 || /^[A-ZÇĞİÖŞÜ]/.test(w)).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr-TR'); }
+function img(url, cls, name){
+  const ini = name ? '<span class="ini">' + esc(initials(name)) + '</span>' : '';
+  if (!url) return ini ? ini.replace('class="ini"', 'class="ini" style="display:flex"') : '';
+  return '<img class="ic ' + (cls || '') + '" src="' + esc(url) + '" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="imgFail(this)">' + ini;
+}
 // İkon doğrudan yüklenemezse (ör. şirket ağı engeli) bir kez Worker üzerinden dene
 function imgFail(el){
-  if (el.dataset.px){ el.classList.add('broken'); return; }
+  if (el.dataset.px){ el.classList.add('broken'); if (el.parentNode) el.parentNode.classList.add('noimg'); return; }
   el.dataset.px = '1';
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   el.src = w + '/?url=' + encodeURIComponent(el.getAttribute('src'));
@@ -822,6 +835,17 @@ function V(b){
     stats: b.stats || []
   };
 }
+// Mobalytics build'lerinden öğrenilen doğru ikon adresleri (Maxroll ikonlarını düzeltmek için)
+let ICON_CACHE = null, ICON_SIG = '';
+function learnedIcon(name){
+  const sig = state.builds.length + ':' + (state.builds[0] && state.builds[0].id);
+  if (!ICON_CACHE || sig !== ICON_SIG){
+    ICON_CACHE = new Map(); ICON_SIG = sig;
+    state.builds.forEach(b => (b.source === 'Mobalytics' && b.variants || []).forEach(v => (v.gear || []).concat(v.tal || [], v.skills || [], v.tree || []).forEach(x => { if (x.icon && x.name) ICON_CACHE.set(fold(x.name), x.icon); })));
+  }
+  return ICON_CACHE.get(fold(name)) || null;
+}
+function iconOf(x){ return (x && x.name && learnedIcon(x.name)) || (x && x.icon) || ''; }
 function typeClass(t){ return t === 'mythic' ? 't-my' : t === 'unique' ? 't-uq' : t === 'aspect' ? 't-asp' : (t === 'charm' || t === 'seal') ? 't-tal' : ''; }
 function typeName(t){ return {mythic:'Mitik Eşsiz', unique:'Eşsiz', aspect:'Efsanevi Yüz', charm:'Tılsım', seal:'Mühür'}[t] || ''; }
 function slotKey(s){ return norm(s).replace(/\s+/g, '-'); }
@@ -976,10 +1000,17 @@ function saveForm(){
   toast('Kaydedildi');
 }
 function delBuild(id){
-  if (!confirm('Bu build silinsin mi?')) return;
+  const b = state.builds.find(x => x.id === id);
+  if (!b || !confirm('"' + b.name + '" silinsin mi?')) return;
   state.builds = state.builds.filter(x => x.id !== id);
   state.sel = state.sel.filter(x => x !== id);
-  persist(); goHome();
+  persist(); toast('Silindi'); if (state.open === id) goHome(); else render();
+}
+function delSelected(){
+  const n = state.sel.length; if (!n || !confirm(n + ' build silinsin mi?')) return;
+  const del = new Set(state.sel);
+  state.builds = state.builds.filter(x => !del.has(x.id));
+  state.sel = []; persist(); toast(n + ' build silindi'); render();
 }
 function closeM(id){ $(id).classList.remove('on'); }
 function openSettings(){ $('sWorker').value = state.settings.worker || ''; paintLang(); $('mSet').classList.add('on'); }
@@ -1026,7 +1057,8 @@ function renderList(){
   h += '<div class="fbar"><input id="qBox" placeholder="Ara: build, yetenek, eşsiz... (Türkçe ya da İngilizce)" value="' + esc(state.q) + '" oninput="state.q=this.value;renderGrid()"></div>';
   const tk = Object.keys(tags);
   if (tk.length) h += '<div class="fbar">' + [''].concat(tk).map((v, i) => '<button class="chip' + (state.fTag === v ? ' on' : '') + '" data-t="' + esc(v) + '" onclick="setF(\'fTag\',this.dataset.t)">' + (i ? esc(tr(v)) : 'Tüm etiketler') + '</button>').join('') + '</div>';
-  h += '<div class="mut" style="margin:4px 0">Buildler bu cihazda saklanır. Karşılaştırmak için kartın köşesindeki kutuyu işaretle.</div>';
+  if (state.sel.length) h += '<div class="selbar"><span>' + state.sel.length + ' build seçili</span><button class="btn sm" onclick="setView(\'compare\')">Karşılaştır</button><button class="btn sm" onclick="state.sel=[];render()">Seçimi temizle</button><button class="btn sm pri" onclick="delSelected()">Seçilenleri sil</button></div>';
+  h += '<div class="mut" style="margin:4px 0">Buildler bu cihazda saklanır. Kartın köşesindeki kutuyla seçip karşılaştırabilir ya da topluca silebilirsin.</div>';
   return h + '<div id="gridBox">' + gridHtml() + '</div>';
 }
 function setF(k, v){ state[k] = v; render(); }
@@ -1050,7 +1082,8 @@ function cardHtml(b){
     '<h3>' + esc(b.name) + '</h3>' +
     '<div class="mut" style="position:relative">' + (b.author ? esc(b.author) + ' - ' : '') + (b.variants ? b.variants.length + ' tür, ' : '') + v.tree.length + ' yetenek, ' + v.gear.length + ' eşya, ' + v.paragon.boards.length + ' pano</div>' +
     (icons.length ? '<div class="strip">' + icons.map(u => '<div class="si">' + img(u) + '</div>').join('') + '</div>' : '') +
-    '<div style="position:relative;margin-top:6px">' + (b.tags || []).slice(0, 4).map(t => '<span class="tag">' + esc(tr(t)) + '</span>').join('') + '</div></div>';
+    '<div style="position:relative;margin-top:6px;padding-right:44px">' + (b.tags || []).slice(0, 4).map(t => '<span class="tag">' + esc(tr(t)) + '</span>').join('') + '</div>' +
+    '<button class="del" title="Sil" onclick="event.stopPropagation();delBuild(\'' + b.id + '\')">Sil</button></div>';
 }
 function gridHtml(){
   const list = state.builds.filter(b => (!state.fCls || b.cls === state.fCls) && (!state.fTag || (b.tags || []).indexOf(state.fTag) >= 0) && matchQ(b, state.q));
@@ -1126,15 +1159,15 @@ function tabSummary(b, v){
     '<div class="tile"><div class="k">Pano / düğüm</div><div class="v">' + v.paragon.boards.length + (nodes ? ' / ' + nodes : '') + '</div></div>' +
     '</div>';
   h += '<div class="sec"><h3>Özet</h3><div class="summary">' + esc(summary(b)) + '</div></div>';
-  if (v.desc) h += '<div class="sec"><h3>' + esc(tr(v.title)) + '</h3><div class="note">' + esc(v.desc) + '</div></div>';
+  if (v.desc) h += '<div class="sec"><h3>' + esc(tr(v.title)) + '</h3><div class="note">' + esc(cached(b, 'vd:' + vIdx(b), v.desc)) + '</div>' + trButton(b) + '</div>';
   if (v.skills.length) h += '<div class="sec"><h3>Yetenek çubuğu</h3>' + hotbar(v) + '</div>';
-  if (myth.length || uq.length) h += '<div class="sec"><h3>Mitik ve eşsiz eşyalar</h3><div class="icrow">' + myth.concat(uq).map(x => '<div class="icbox ' + typeClass(x[0].type) + '" title="' + esc(tr(x[0].name)) + '" onclick="openItem(\'gear\',' + x[1] + ')">' + img(x[0].icon) + '</div>').join('') + '</div></div>';
+  if (myth.length || uq.length) h += '<div class="sec"><h3>Mitik ve eşsiz eşyalar</h3><div class="icrow">' + myth.concat(uq).map(x => '<div class="icbox ' + typeClass(x[0].type) + '" title="' + esc(tr(x[0].name)) + '" onclick="openItem(\'gear\',' + x[1] + ')">' + img(iconOf(x[0]), '', tr(x[0].name)) + '</div>').join('') + '</div></div>';
   if (b.notes) h += '<div class="sec"><h3>Notlar</h3><div class="note">' + esc(b.notes) + '</div></div>';
   return h;
 }
 function slotHtml(g, i, kind){
   if (!g) return '<div class="slot empty"><div class="sic"></div><div class="st"><div class="sn">-</div></div></div>';
-  return '<div class="slot ' + typeClass(g.type) + '" onclick="openItem(\'' + kind + '\',' + i + ')"><div class="sic">' + img(g.icon) + '</div>' +
+  return '<div class="slot ' + typeClass(g.type) + '" onclick="openItem(\'' + kind + '\',' + i + ')"><div class="sic">' + img(iconOf(g), '', tr(g.name)) + '</div>' +
     '<div class="st"><div class="sl">' + esc(slotLabel(g.slot)) + '</div><div class="sn">' + esc(tr(g.name)) + '</div></div></div>';
 }
 function tabGear(b, v){
@@ -1168,7 +1201,7 @@ function doll(){
 function hotbar(v){
   return '<div class="hotbar">' + v.skills.slice().sort((a, b) => (a.pos || 0) - (b.pos || 0)).map(s => {
     const i = v.skills.indexOf(s);
-    return '<div class="hk" title="' + esc(tr(s.name)) + '" onclick="openSkill(\'as\',' + i + ')">' + img(s.icon) + '<span class="n">' + (s.pos || '') + '</span></div>';
+    return '<div class="hk" title="' + esc(tr(s.name)) + '" onclick="openSkill(\'as\',' + i + ')">' + img(iconOf(s), '', tr(s.name)) + '<span class="n">' + (s.pos || '') + '</span></div>';
   }).join('') + '</div>';
 }
 function tabSkills(b, v){
@@ -1195,7 +1228,7 @@ function skillTree(v){
   order.forEach(s => {
     h += '<div class="ssec"><div class="shead"><div class="snode"></div><div class="stitle">' + esc(s === 'Diğer' ? s : tr(s)) + '</div></div><div class="sbranch">';
     groups[s].forEach(([t, i]) => {
-      h += '<div class="sk" onclick="openSkill(\'tree\',' + i + ')"><div class="skf">' + img(t.icon) + '<span class="skp">' + t.pts + '</span></div>' +
+      h += '<div class="sk" onclick="openSkill(\'tree\',' + i + ')"><div class="skf">' + img(iconOf(t), '', tr(t.name)) + '<span class="skp">' + t.pts + '</span></div>' +
         '<div style="min-width:0"><div class="skn">' + nm(t.name) + '</div>' +
         (t.mods.length ? '<div class="mdl">' + t.mods.map(m => '<span class="md' + (m.type === 'talent' ? ' tal' : '') + '"><i></i>' + esc(tr(m.name)) + '</span>').join('') + '</div>' : '') +
         '</div></div>';
@@ -1209,7 +1242,7 @@ function skillTree(v){
   return h + '</div>';
 }
 function rotPt(x, y, rot){ let a = x - 1, c = y - 1; for (let r = 0; r < Math.round(rot / 90) % 4; r++){ const t = a; a = 20 - c; c = t; } return [a, c]; }
-function boardSvg(p, size){
+function boardSvg(p, size, layout){
   const S = size || 10, W = 21 * S;
   const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
   const pr = new Set((p.prio || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
@@ -1219,17 +1252,34 @@ function boardSvg(p, size){
     '<filter id="' + gid + 'f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + (S * 0.25) + '"/></filter></defs>' +
     '<rect width="' + W + '" height="' + W + '" rx="' + S + '" fill="url(#' + gid + 'b)" stroke="#6e5430" stroke-width="1.2"/>' +
     '<rect x="' + S * 0.5 + '" y="' + S * 0.5 + '" width="' + (W - S) + '" height="' + (W - S) + '" rx="' + S * 0.7 + '" fill="none" stroke="#3a2a1c" stroke-width=".8"/>';
-  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (!sel.has(x + ',' + y)) s += '<circle cx="' + (x * S + S / 2) + '" cy="' + (y * S + S / 2) + '" r="' + (S * 0.08) + '" fill="#3d2c20"/>';
+  const L = {};
+  if (layout) for (let i = 0; i < 441; i++){ const c = layout[i]; if (c && c !== '.'){ const r = rotPt(i % 21 + 1, Math.floor(i / 21) + 1, p.rot || 0); L[r[0] + ',' + r[1]] = c; } }
+  if (layout){
+    let bl = '';
+    Object.keys(L).forEach(k => { const [x, y] = k.split(',').map(Number);
+      [[1,0],[0,1]].forEach(d => { const k2 = (x + d[0]) + ',' + (y + d[1]); if (L[k2] && !(sel.has(k) && sel.has(k2))) bl += '<line x1="' + (x * S + S / 2) + '" y1="' + (y * S + S / 2) + '" x2="' + ((x + d[0]) * S + S / 2) + '" y2="' + ((y + d[1]) * S + S / 2) + '"/>'; }); });
+    s += '<g stroke="#4a3626" stroke-width="' + (S * 0.12) + '" opacity=".7">' + bl + '</g>';
+    const COL = {n:['#2a211b','#5a4a3a'], m:['#13263f','#3f6fa8'], r:['#3a3010','#c9a43a'], l:['#3d1c0c','#e07a2a'], s:['#241433','#9a6fd0'], g:['#120c09','#b8893f'], o:['#1a1a1a','#9c9082']};
+    Object.keys(L).forEach(k => { if (sel.has(k)) return; const [x, y] = k.split(',').map(Number), c = L[k], col = COL[c] || COL.n;
+      const cx = x * S + S / 2, cy = y * S + S / 2, r = S * ({n:.28, m:.32, r:.38, l:.46, s:.4, g:.4, o:.36}[c] || .28);
+      if (c === 's' || c === 'g') s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="' + S * .09 + '"/>';
+      else s += '<path d="M' + cx + ' ' + (cy - r) + 'L' + (cx + r) + ' ' + cy + 'L' + cx + ' ' + (cy + r) + 'L' + (cx - r) + ' ' + cy + 'Z" fill="' + col[0] + '" stroke="' + col[1] + '" stroke-width="' + S * .07 + '"/>'; });
+  } else {
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (!sel.has(x + ',' + y)) s += '<circle cx="' + (x * S + S / 2) + '" cy="' + (y * S + S / 2) + '" r="' + (S * 0.08) + '" fill="#3d2c20"/>';
+  }
   let lines = '';
   sel.forEach(k => { const [x, y] = k.split(',').map(Number);
     [[1,0],[0,1]].forEach(d => { if (sel.has((x + d[0]) + ',' + (y + d[1]))) lines += '<line x1="' + (x * S + S / 2) + '" y1="' + (y * S + S / 2) + '" x2="' + ((x + d[0]) * S + S / 2) + '" y2="' + ((y + d[1]) * S + S / 2) + '"/>'; }); });
   s += '<g stroke="var(--c)" stroke-width="' + (S * 0.5) + '" stroke-linecap="round" opacity=".35" filter="url(#' + gid + 'f)">' + lines + '</g>';
   s += '<g stroke="var(--c)" stroke-width="' + (S * 0.16) + '" stroke-linecap="round" opacity=".8">' + lines + '</g>';
   const dia = (x, y, r, fill, stroke) => { const cx = x * S + S / 2, cy = y * S + S / 2; return '<path d="M' + cx + ' ' + (cy - r) + 'L' + (cx + r) + ' ' + cy + 'L' + cx + ' ' + (cy + r) + 'L' + (cx - r) + ' ' + cy + 'Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (S * 0.07) + '"/>'; };
-  sel.forEach(k => { if (pr.has(k)) return; const [x, y] = k.split(',').map(Number); s += dia(x, y, S * 0.34, 'var(--c)', '#f3e2bd'); });
+  const SELC = {m:'#6aa8ff', r:'#ffd24a', l:'#ff8a3a', s:'#c58bff'};
+  sel.forEach(k => { if (pr.has(k)) return; const [x, y] = k.split(',').map(Number), c = L[k];
+    if (c === 's'){ const cx = x * S + S / 2, cy = y * S + S / 2; s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + S * .45 + '" fill="#3a1d55" stroke="#e7d2ff" stroke-width="' + S * .1 + '"/>'; return; }
+    s += dia(x, y, S * ({r:.44, l:.52, m:.38}[c] || .34), SELC[c] || 'var(--c)', '#f3e2bd'); });
   pr.forEach(k => { const [x, y] = k.split(',').map(Number); const cx = x * S + S / 2, cy = y * S + S / 2;
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.75 + '" fill="#ecd49a" opacity=".35" filter="url(#' + gid + 'f)"/>' + dia(x, y, S * 0.5, '#e9c46a', '#fff3cf'); });
-  [[10,0],[0,10],[20,10],[10,20]].forEach(g => { const cx = g[0] * S + S / 2, cy = g[1] * S + S / 2;
+  if (!layout) [[10,0],[0,10],[20,10],[10,20]].forEach(g => { const cx = g[0] * S + S / 2, cy = g[1] * S + S / 2;
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.42 + '" fill="#120c09" stroke="#b8893f" stroke-width="' + S * 0.1 + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.15 + '" fill="#b8893f"/>'; });
   return s + '</svg>';
 }
@@ -1252,9 +1302,9 @@ function tabParagon(b, v){
   h += '<div class="pboards">' + v.paragon.boards.map((p, i) =>
     '<div class="pcard" onclick="openBoard(' + i + ')"><div class="ph"><span class="pn">' + (i + 1) + '. ' + esc(tr(p.name)) + '</span>' + (p.glyphLevel ? '<span class="lvl">' + esc(p.glyphLevel) + '</span>' : '') + '</div>' +
     '<div class="pg">Oyma: ' + esc(p.glyph ? tr(p.glyph) : '-') + '</div>' +
-    (p.nodes && p.nodes.length ? boardSvg(p, 10) + '<div class="mut" style="margin-top:4px">' + p.nodes.length + ' düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli (altın)' : '') + '</div>' : (p.note ? '<div class="mut">' + esc(p.note) + '</div>' : '')) +
+    (p.nodes && p.nodes.length ? boardSvg(p, 10, boardLayout(p, b.cls)) + '<div class="mut" style="margin-top:4px">' + p.nodes.length + ' düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli (altın)' : '') + '</div>' : (p.note ? '<div class="mut">' + esc(p.note) + '</div>' : '')) +
     '</div>').join('') + '</div>';
-  if (v.paragon.boards.some(p => p.nodes && p.nodes.length)) h += '<div class="mut" style="margin-top:10px">Renkli kareler seçili düğümler, altın kareler build sahibinin öncelikli düğümleri, kesikli kareler pano kapıları. Üstteki harita panoların yerleşimini gösterir.</div>';
+  if (v.paragon.boards.some(p => p.nodes && p.nodes.length)) h += '<div class="mut" style="margin-top:10px">Parlak düğümler seçilen yol, sönük olanlar seçilmeyenler. Renkler oyundaki gibi: gri normal, mavi büyülü, sarı nadir, turuncu efsanevi, mor daire oyma yuvası, altın daire kapı. Büyük altın elmaslar build sahibinin öncelikli düğümleri.' + (PBOARDS ? '' : ' (Pano haritası yükleniyor...)') + '</div>';
   return h;
 }
 function tabTal(v){
@@ -1264,9 +1314,9 @@ function tabTal(v){
   let h = '<div class="tring">';
   ring.forEach((x, k) => {
     const a = (-90 + k * 60) * Math.PI / 180, r = 39;
-    h += '<div class="tslot" style="left:' + (50 + r * Math.cos(a)) + '%;top:' + (50 + r * Math.sin(a)) + '%" title="' + esc(tr(x[0].name)) + '" onclick="openItem(\'tal\',' + x[1] + ')"><div class="in">' + img(x[0].icon) + '</div></div>';
+    h += '<div class="tslot" style="left:' + (50 + r * Math.cos(a)) + '%;top:' + (50 + r * Math.sin(a)) + '%" title="' + esc(tr(x[0].name)) + '" onclick="openItem(\'tal\',' + x[1] + ')"><div class="in">' + img(iconOf(x[0]), '', tr(x[0].name)) + '</div></div>';
   });
-  if (seal) h += '<div class="tslot seal" style="left:50%;top:50%" title="' + esc(tr(seal[0].name)) + '" onclick="openItem(\'tal\',' + seal[1] + ')"><div class="in">' + img(seal[0].icon) + '</div></div>';
+  if (seal) h += '<div class="tslot seal" style="left:50%;top:50%" title="' + esc(tr(seal[0].name)) + '" onclick="openItem(\'tal\',' + seal[1] + ')"><div class="in">' + img(iconOf(seal[0]), '', tr(seal[0].name)) + '</div></div>';
   h += '</div>';
   if (seal) h += '<div style="text-align:center;margin-bottom:12px"><span style="color:#d6b2ff;font-family:Cinzel,serif">' + esc(tr(seal[0].name)) + '</span><div class="mut">Mühür</div></div>';
   h += '<div class="tlist">' + charms.concat(rest.length ? [] : []).map(x => slotHtml(x[0], x[1], 'tal')).join('') + '</div>';
@@ -1282,8 +1332,45 @@ function tabMerc(v){
 function tabGuide(b){
   let h = '';
   if (b.notes) h += '<div class="note"><h4>Notlarım</h4>' + esc(b.notes) + '</div>';
-  (b.guide || []).forEach(n => { h += '<div class="note">' + (n.title ? '<h4>' + esc(tr(n.title)) + '</h4>' : '') + esc(n.text) + '</div>'; });
-  return h + '<div class="mut">Rehber metinleri build sahibinin yazdığı haliyle (İngilizce) gösterilir.</div>';
+  h += trButton(b) + '<div style="height:10px"></div>';
+  (b.guide || []).forEach((n, i) => {
+    const t = cached(b, 'g:' + i, '');
+    h += '<div class="note">' + (t ? esc(t.replace(/^## /, '')) : (n.title ? '<h4>' + esc(tr(n.title)) + '</h4>' : '') + esc(n.text)) + '</div>';
+  });
+  return h;
+}
+
+/* ================= Yapay zekâ çevirisi (Worker + Claude) ================= */
+function glossary(b){
+  const v = V(b), seen = {}, out = [];
+  const add = n => { if (!n) return; const t = trTry(n); if (t && t !== n && !seen[n]){ seen[n] = 1; out.push(n + ' = ' + t); } };
+  (b.variants || [v]).forEach(x => { (x.gear || []).forEach(g => add(g.name)); (x.tal || []).forEach(g => add(g.name)); (x.tree || []).forEach(t => { add(t.name); (t.mods || []).forEach(m => add(m.name)); }); (x.skills || []).forEach(s => add(s.name)); (x.paragon.boards || []).forEach(p => { add(p.name); add(p.glyph); }); });
+  ['Vulnerable','Lucky Hit','Critical Strike','Overpower','Fortify','Barrier','Imbuement','Paragon','Glyph','Aspect','Unique','Mythic Unique','Tempering','Masterworking','Pit','Helltide','Nightmare Dungeon','Torment'].forEach(add);
+  return out.slice(0, 400).join('\n');
+}
+function aiTranslate(b, key, text){
+  b.trCache = b.trCache || {};
+  if (b.trCache[key]) return Promise.resolve(b.trCache[key]);
+  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
+  return fetch(w + '/ceviri', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: text.slice(0, 24000), glossary: glossary(b)})})
+    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.text) throw new Error(j.error || ('HTTP ' + r.status)); return j.text; }))
+    .then(t => { b.trCache[key] = t; persist(); return t; });
+}
+function trGuide(btn){
+  const b = curBuild(); if (!b) return;
+  btn.disabled = true; btn.textContent = 'Çevriliyor...';
+  const parts = [];
+  if (V(b).desc) parts.push(['vd:' + vIdx(b), V(b).desc]);
+  (b.guide || []).forEach((n, i) => parts.push(['g:' + i, (n.title ? '## ' + n.title + '\n' : '') + n.text]));
+  parts.reduce((pr, x) => pr.then(() => aiTranslate(b, x[0], x[1])), Promise.resolve())
+    .then(() => { toast('Çeviri tamam'); render(); })
+    .catch(e => { btn.disabled = false; btn.textContent = 'Türkçeye çevir'; toast('Çeviri olmadı: ' + e.message); });
+}
+function cached(b, key, fallback){ return (b.trCache && b.trCache[key]) || fallback; }
+function trButton(b){
+  const need = (V(b).desc && !cached(b, 'vd:' + vIdx(b), '')) || (b.guide || []).some((n, i) => !cached(b, 'g:' + i, ''));
+  if (!need) return '<div class="trnote">Build sahibinin metinleri yapay zekâ ile Türkçeye çevrildi; oyun terimleri resmi Türkçe adlarla.</div>';
+  return '<button class="btn sm trbtn" onclick="trGuide(this)">Türkçeye çevir</button><div class="trnote">Build sahibinin yazdığı metinler oyun sözlüğünde yok; yapay zekâ ile çevrilir (resmi oyun terimleriyle). Bir kez çevrilir, saklanır.</div>';
 }
 
 /* ================= Detay pencereleri ================= */
@@ -1297,7 +1384,7 @@ function statRows(list, label){
 }
 function itemSheet(b, kind, i){
   const v = V(b), g = (kind === 'tal' ? v.tal : v.gear)[i]; if (!g) return;
-  let h = '<div class="sh-head"><div class="sh-ic">' + img(g.icon) + '</div><div style="flex:1;min-width:0">' +
+  let h = '<div class="sh-head"><div class="sh-ic">' + img(iconOf(g), '', tr(g.name)) + '</div><div style="flex:1;min-width:0">' +
     '<div class="sh-name">' + esc(tr(g.name)) + '</div>' + (tr(g.name) !== g.name ? '<div class="sh-sub">' + esc(g.name) + '</div>' : '') +
     '<div class="sh-sub">' + esc(typeName(g.type)) + (g.chaos ? ' - Kaos' : '') + ' - ' + esc(slotLabel(g.slot)) + '</div></div>' +
     '<button class="btn sm" onclick="closeSheet()">Kapat</button></div>';
@@ -1341,7 +1428,7 @@ function openBoard(i){
   let h = '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="sh-name">' + (i + 1) + '. ' + esc(tr(p.name)) + '</div>' +
     (tr(p.name) !== p.name ? '<div class="sh-sub">' + esc(p.name) + '</div>' : '') + '</div><button class="btn sm" onclick="closeSheet()">Kapat</button></div>';
   h += '<div class="sh-sec"><h4>Oyma</h4><div>' + (p.glyph ? nm(p.glyph) : '-') + (p.glyphLevel ? '<span class="lvl">Seviye ' + esc(p.glyphLevel) + '</span>' : '') + '</div></div>';
-  if (p.nodes && p.nodes.length) h += '<div class="sh-sec" style="--c:' + ccol(b.cls) + '">' + boardSvg(p, 16) + '<div class="mut" style="margin-top:6px">' + p.nodes.length + ' seçili düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli' : '') + (typeof p.rot === 'number' ? ' - dönüş ' + p.rot + ' derece' : '') + '</div></div>';
+  if (p.nodes && p.nodes.length) h += '<div class="sh-sec" style="--c:' + ccol(b.cls) + '">' + boardSvg(p, 16, boardLayout(p, b.cls)) + '<div class="mut" style="margin-top:6px">' + p.nodes.length + ' seçili düğüm' + (p.prio.length ? ', ' + p.prio.length + ' öncelikli' : '') + (typeof p.rot === 'number' ? ' - dönüş ' + p.rot + ' derece' : '') + '</div></div>';
   if (p.note) h += '<div class="sh-sec"><div class="desc">' + esc(p.note) + '</div></div>';
   openSheet(h);
 }
@@ -1387,10 +1474,25 @@ function cmpItem(i, sl){
 }
 
 /* ================= Başlangıç ================= */
+function loadBoards(){
+  fetch('paragon-boards.json').then(r => r.ok ? r.json() : null).then(j => { if (j){ PBOARDS = j; render(); } }).catch(() => {});
+}
+// Mobalytics pano adı (rogue-exploit-weakness) ya da Maxroll kodu (Paragon_Rogue_07) -> pano haritası
+function boardLayout(p, cls){
+  if (!PBOARDS || !p) return null;
+  if (p.slug && PBOARDS[p.slug]) return PBOARDS[p.slug].l;
+  const pre = {Barbarian:'Barb', Druid:'Druid', Necromancer:'Necro', Rogue:'Rogue', Sorcerer:'Sorc', Spiritborn:'Spirit', Paladin:'Paladin', Warlock:'Warlock'}[cls];
+  if (!pre) return null;
+  if (/starter-board$/.test(p.slug || '') || norm(p.name) === 'starting board') return (PBOARDS['Paragon_' + pre + '_00'] || {}).l || null;
+  const want = kebab(p.name);
+  const k = Object.keys(PBOARDS).find(k => k.indexOf('Paragon_' + pre + '_') === 0 && kebab(PBOARDS[k].n) === want);
+  return k ? PBOARDS[k].l : null;
+}
 (function(){
   pickCls('');
   render();
   loadDict();
+  loadBoards();
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
