@@ -651,6 +651,110 @@ function buildFromHtml(html, url){
   return mobaBuild(doc, url);
 }
 
+
+/* ================= Maxroll okuyucu ================= */
+// Maxroll planlayıcısı oyun kodları kullanır; isimler maxroll-map.json'dan (oyun verisinden üretildi) gelir.
+let MXMAP = null;
+function loadMxMap(){
+  if (MXMAP) return Promise.resolve(MXMAP);
+  return fetch('maxroll-map.json').then(r => { if (!r.ok) throw new Error('maxroll-map.json bulunamadı (' + r.status + ')'); return r.json(); }).then(m => (MXMAP = m));
+}
+function kebab(s){ return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+const MX_SLOTS = {4:'helm',5:'chest-armor',6:'off-hand',7:'weapon',8:'bludgeoning-weapon',9:'slashing-weapon',10:'ranged-weapon',11:'dual-wield-weapon-1',12:'dual-wield-weapon-2',13:'gloves',14:'pants',15:'boots',16:'ring-1',17:'ring-2',18:'amulet',20:'season-12-seal',21:'season-12-charm-1',22:'season-12-charm-2',23:'season-12-charm-3',24:'season-12-charm-4',25:'season-12-charm-5',26:'season-12-charm-6'};
+const MX_MERC = {ShieldBearer:'Raheir', CursedChild:'Aldkin', BerserkerCrone:'Varyana', BountyHunter:'Subo'};
+function mxNum(v, pct){
+  if (v == null) return '';
+  if (pct) return (Math.round(v * 1000) / 10) + '%';
+  return String(Math.round(v * 10) / 10);
+}
+function mxStat(M, x){
+  const a = M.affix[String(x.nid)];
+  if (!a) return null;
+  const v = (x.values || [])[0];
+  if (a[0] === 's') return {lbl: (/^Ranks to/.test(a[1]) && v ? '+' + mxNum(v) + ' ' : '') + a[1], g: !!(x.greater || a[2])};
+  if (a[0] === 't'){
+    if (a[2]){ let i = 0; const d = a[2].replace(/\[[^\]]*\]/g, m => mxNum((x.values || [])[i++], /%/.test(m))).replace(/\s+/g, ' '); return {lbl: d, g: false}; }
+    return {lbl: (/^Ranks to/.test(a[1]) && v ? '+' + mxNum(v) + ' ' : '') + a[1], g: !!x.greater};
+  }
+  return null;
+}
+function mxVariant(M, d, prof, cls){
+  const gear = [], tal = [];
+  Object.keys(prof.items || {}).forEach(k => {
+    const it = d.items[String(prof.items[k])]; if (!it) return;
+    const slot = MX_SLOTS[k] || ('slot-' + k);
+    const base = M.items[it.id] || H(it.id);
+    const asp = (it.aspects || []).map(a => M.affix[String(a.nid)]).filter(a => a && a[0] === 'a');
+    const isTal = /^season-12/.test(slot) || /Talisman|Charm/.test(it.id);
+    let type, name, icon;
+    if (isTal){
+      type = /Seal/.test(it.id) || slot === 'season-12-seal' ? 'seal' : 'charm';
+      name = base; icon = MOBA_ICON + (type === 'seal' ? 'seals/' : 'charms/') + kebab(name) + '.webp?v1';
+    } else if (/_Unique_|Unique/.test(it.id)){
+      name = base; const dr = dropOf(name); type = dr && dr.mythic ? 'mythic' : 'unique'; icon = MOBA_ICON + 'uniqueitems/' + kebab(name) + '.webp?v1';
+    } else {
+      name = asp.length ? asp[0][1] : base; type = asp.length ? 'aspect' : 'unique';
+      icon = MOBA_ICON + 'aspects/' + kebab(name) + '.webp?v1';
+    }
+    const lab = list => (list || []).map(x => mxStat(M, x)).filter(Boolean).map(s => ({lbl: s.lbl, g: s.g}));
+    const o = {slot, name, type, icon, stats: lab(it.explicits), temper: lab(it.tempered), implicit: [], transfig: [], horadric: [], extra: [],
+      sockets: (it.sockets || []).map(s => { const g = /^Gem_([A-Za-z]+)/.exec(s); return {name: M.items[s] || H(s), icon: g ? MOBA_ICON + 'gems/' + g[1].toLowerCase() + '.webp?v1' : ''}; }), note: ''};
+    if (isTal){ o.extra = lab(it.explicits).concat(lab(it.aspects)); o.stats = []; tal.push(o); }
+    else { if (asp.length > 1) o.note = 'Ek yüz: ' + asp.slice(1).map(a => a[1]).join(', '); gear.push(o); }
+  });
+  const T = (M.trees[cls] || {}), steps = (prof.skillTree || {}).steps || [];
+  const st = steps.find(s => s.name === prof.name) || steps[steps.length - 1];
+  const counts = {}, order = [];
+  ((st && st.data) || []).forEach(id => { const k = String(id); if (!(k in counts)){ counts[k] = 0; order.push(k); } counts[k]++; });
+  const bases = {}, tree = [], passives = [];
+  order.forEach(id => {
+    const n = T[id]; if (!n) return; const rw = M.rewards[n[0]]; if (!rw) return;
+    if (rw[0] === 'u'){
+      const pw = M.powers[rw[1]] || {n: H(rw[1])};
+      const t = {slug: rw[1], name: pw.n, pts: counts[id], icon: MOBA_ICON + 'skills/' + kebab(pw.n) + '.webp?v1', mods: [], section: pw.s || ''};
+      bases[rw[1]] = t; tree.push(t);
+    }
+  });
+  order.forEach(id => {
+    const n = T[id]; if (!n) return; const rw = M.rewards[n[0]]; if (!rw) return;
+    if (rw[0] === 'm'){ const pw = M.powers[rw[1]] || {m: {}}; const nm = (pw.m || {})[rw[2]] || H(n[0]); (bases[rw[1]] ? bases[rw[1]].mods : passives).push({name: nm, type: /Upgrade/.test(n[0]) ? 'upgrade' : 'talent', pts: counts[id]}); }
+    else if (rw[0] === 't') passives.push({name: rw[1], type: 'talent', pts: counts[id]});
+  });
+  const skills = (prof.skillBar || []).map((pwn, i) => {
+    const pw = M.powers[pwn] || {n: H(String(pwn).replace(/^[A-Za-z]+_/, ''))};
+    const t = bases[pwn];
+    return {pos: i + 1, slug: pwn, name: pw.n, icon: MOBA_ICON + 'skills/' + kebab(pw.n) + '.webp?v1', section: pw.s || '', pts: t ? t.pts : 0, tags: [], res: [], desc: ''};
+  });
+  const specR = prof.specialization && M.rewards[prof.specialization];
+  const spec = specR ? [{name: specR[1], icon: '', desc: ''}] : [];
+  const ps = (prof.paragon || {}).steps || [];
+  const pst = ps[ps.length - 1];
+  const boards = ((pst && pst.data && pst.data.boards) || []).map(b => ({
+    slug: b.id, name: M.boards[b.id] || H(b.id), rot: ((b.rotation || 0) % 4) * 90,
+    glyph: b.glyph ? (M.glyphs[b.glyph] || H(b.glyph)) : '', glyphLevel: b.glyphLevel || '',
+    nodes: Object.keys(b.nodes || {}).filter(k => b.nodes[k]).map(k => [(+k % 21) + 1, Math.floor(+k / 21) + 1]), prio: []
+  }));
+  const mc = prof.mercenary;
+  const mname = s => { const k = String(s || '').replace(/^MercenaryClass_/, ''); return MX_MERC[k] || H(k); };
+  const merc = mc && mc.id ? {primary: mname(mc.id), reinf: mc.support ? mname(mc.support) : '', skills: [], rskill: ''} : null;
+  return {id: prof.name, title: prof.name, desc: '', gear, tal, skills, tree, passives, spec, paragon: {boards}, merc, src: 'maxroll'};
+}
+function maxrollBuild(pl, M, url){
+  const d = typeof pl.data === 'string' ? JSON.parse(pl.data) : pl.data;
+  const cls = CLASSES.find(c => c.toLowerCase() === String(pl.class || '').toLowerCase()) || '';
+  const vis = (d.profiles || []).filter(p => !p.hidden);
+  const variants = vis.map(p => mxVariant(M, d, p, cls));
+  const act = Math.max(0, vis.indexOf((d.profiles || [])[d.activeProfile || 0]));
+  const guide = [];
+  const addNote = (title, n) => { const t = cleanText(lexText(n)); if (t && t.length > 12) guide.push({title, text: t.slice(0, 4000)}); };
+  Object.keys(d.globalNotes || {}).forEach(k => addNote(H(k), d.globalNotes[k]));
+  const ap = (d.profiles || [])[d.activeProfile || 0];
+  if (ap) Object.keys(ap.widgetNotes || {}).forEach(k => addNote(H(k), ap.widgetNotes[k]));
+  return {fmt: 2, name: pl.name || 'Maxroll Build', cls, source: 'Maxroll', url: url || ('https://maxroll.gg/d4/planner/' + pl.id),
+    author: (pl.user && pl.user.username) || '', updated: pl.date ? pl.date.replace(' ', 'T') + 'Z' : '', tags: pl.season ? ['Season ' + pl.season] : [],
+    variants, active: act, notes: '', guide: guide.slice(0, 30), planner: pl.id};
+}
+
 /* ================= Metin ayrıştırıcı (diğer siteler) ================= */
 function detectSource(url, text){
   const hay = (url || '') + ' ' + (text || '').slice(0, 3000);
@@ -706,7 +810,7 @@ function htmlToText(html){
 }
 
 /* ================= Ortak görünüm modeli ================= */
-function vIdx(b){ const i = state.vsel[b.id] || 0; return b.variants && b.variants[i] ? i : 0; }
+function vIdx(b){ const i = state.vsel[b.id] != null ? state.vsel[b.id] : (b.active || 0); return b.variants && b.variants[i] ? i : 0; }
 function V(b){
   if (b.fmt === 2 && b.variants && b.variants.length) return b.variants[vIdx(b)];
   return {
@@ -763,11 +867,19 @@ function downloadText(name, text){
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function handleMaxroll(html, url, msg){
-  const ids = /\/d4\/planner\/([a-z0-9]+)/i.test(url) ? [url.match(/\/d4\/planner\/([a-z0-9]+)/i)[1]] : maxrollIds(html);
+  const ids = (/\/d4\/planner\/([a-z0-9]+)/i.test(url) ? [url.match(/\/d4\/planner\/([a-z0-9]+)/i)[1]] : maxrollIds(html)).filter(x => /\d/.test(x));
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   msg.innerHTML = 'Maxroll sayfası alındı. Planlayıcı numarası: ' + (ids.length ? esc(ids.join(', ')) : 'bulunamadı') + '. Veri hazırlanıyor...';
   Promise.all(ids.slice(0, 3).map(id => fetch(w + '/?url=' + encodeURIComponent('https://planners.maxroll.gg/profiles/d4/' + id)).then(r => r.text()).catch(e => 'HATA: ' + e.message)))
     .then(datas => {
+      const good = datas.map(t => { try { const j = JSON.parse(t); return j && j.data ? j : null; } catch(e){ return null; } }).filter(Boolean);
+      if (good.length){
+        msg.innerHTML = 'Planlayıcı verisi alındı, isimler çözülüyor...';
+        return loadMxMap().then(M => {
+          const b = maxrollBuild(good[0], M, url);
+          addBuild(b); toast('Maxroll verisi alındı: ' + b.variants.length + ' tür');
+        }).catch(e => { msg.innerHTML = '<b style="color:var(--red2)">Maxroll verisi işlenemedi: ' + esc(e.message) + '</b>'; });
+      }
       const pack = {kaynak: url, tarih: new Date().toISOString(), planlayici: ids.map((id, i) => ({id, veri: datas[i]})),
         sayfa: ids.length ? '' : html.slice(0, 900000)};
       downloadText('maxroll-ornek.json', JSON.stringify(pack));
@@ -1068,6 +1180,7 @@ function tabSkills(b, v){
 }
 const SECTION_ORDER = ['basic','core','agility','subterfuge','defensive','brawling','conjuration','mastery','macabre','corruption','companion','wrath','potency','focus','imbuement','imbuements','weapon mastery','incarnate','ultimate','key passive','capstone'];
 function sectionOf(t, v){
+  if (t.section) return t.section;
   const s = v.skills.find(x => x.slug === t.slug);
   if (s && s.section) return s.section;
   if (/imbuement/.test(t.slug)) return 'Imbuements';
@@ -1179,7 +1292,7 @@ function closeSheet(){ closeM('mSheet'); }
 function statRows(list, label){
   if (!list || !list.length) return '';
   return '<div class="sh-sec"><h4>' + label + '</h4>' + list.map(s =>
-    '<div class="stat' + (s.g ? ' g' : '') + '"><span class="dia"></span><span style="flex:1">' + esc(statText(s.id)) + '</span>' +
+    '<div class="stat' + (s.g ? ' g' : '') + '"><span class="dia"></span><span style="flex:1">' + esc(s.lbl ? tr(s.lbl) : statText(s.id)) + '</span>' +
     (s.g ? '<span class="badge g">Büyük</span>' : '') + (s.mw ? '<span class="badge mw">Usta işleme</span>' : '') + '</div>').join('') + '</div>';
 }
 function itemSheet(b, kind, i){
@@ -1192,7 +1305,7 @@ function itemSheet(b, kind, i){
   h += statRows(g.stats, 'İstenen özellikler');
   h += statRows(g.extra, 'Özellikler');
   h += statRows(g.temper, 'Tavlama');
-  if (g.sockets && g.sockets.length) h += '<div class="sh-sec"><h4>Yuvalar</h4>' + g.sockets.map(s => '<div class="gem"><div class="gi">' + img(s.icon) + '</div><span>' + esc(tr(H(s.slug))) + '</span></div>').join('') + '</div>';
+  if (g.sockets && g.sockets.length) h += '<div class="sh-sec"><h4>Yuvalar</h4>' + g.sockets.map(s => '<div class="gem"><div class="gi">' + img(s.icon) + '</div><span>' + esc(tr(s.name || H(s.slug))) + '</span></div>').join('') + '</div>';
   h += statRows(g.transfig, 'Dönüşüm');
   h += statRows(g.horadric, 'Horadrim');
   if (g.note) h += '<div class="sh-sec"><h4>Build sahibinin notu</h4><div class="desc">' + esc(g.note) + '</div></div>';
@@ -1281,7 +1394,7 @@ function cmpItem(i, sl){
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
