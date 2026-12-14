@@ -364,7 +364,7 @@ td.click{cursor:pointer}
     <label id="sorCtxL" style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0"><input type="checkbox" id="sorCtx" checked style="width:auto"> <span id="sorCtxT">Açık build'i hesaba kat</span></label>
     <button class="btn pri" id="sorBtn" onclick="askSor()">Sor</button>
   </div>
-  <div class="mut" style="margin-top:6px">Her soru birkaç kuruşa mal olur (Claude API + web araması). Ctrl+Enter ile de gönderebilirsin.</div>
+  <div class="mut" style="margin-top:6px">Her yeni soru yaklaşık 1 cent tutar; aynı soru tekrar sorulursa kayıtlı cevap ücretsiz gelir. Ctrl+Enter ile de gönderebilirsin.</div>
 </div></div>
 <div class="modal" id="mSet"><div class="mbox">
   <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="btn sm" onclick="closeM('mSet')">Kapat</button></div>
@@ -1808,7 +1808,7 @@ function renderSor(){
   const list = $('sorList'); if (!list) return;
   list.innerHTML = SOR.map(e => '<div class="sq">' + esc(e.q) + (e.ctx ? '<div class="mut" style="font-size:12px;margin-top:2px">Build: ' + esc(e.ctx) + '</div>' : '') + '</div>' +
     (e.err ? '<div class="sa err">' + esc(e.err) + '</div>' : e.a == null ? '<div class="sa mut">Aranıyor ve cevap yazılıyor... (10-30 saniye sürebilir)</div>' :
-      '<div class="sa">' + sorFormat(e.a) + ((e.src || []).length ? '<div class="src">Kaynaklar: ' + e.src.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + esc(k.title.slice(0, 60)) + '</a>').join('') + '</div>' : '') + '</div>')).join('') ||
+      '<div class="sa">' + sorFormat(e.a) + (e.cached ? '<div class="mut" style="font-size:12px;margin-top:6px">Kayıtlı cevap (ücretsiz)</div>' : '') + ((e.src || []).length ? '<div class="src">Kaynaklar: ' + e.src.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + esc(k.title.slice(0, 60)) + '</a>').join('') + '</div>' : '') + '</div>')).join('') ||
     '<div class="mut">Henüz soru yok.</div>';
   list.scrollTop = list.scrollHeight;
 }
@@ -1826,8 +1826,12 @@ function askSor(){
   if (SOR_BUSY) return;
   const q = $('sorQ').value.trim(); if (!q){ toast('Önce sorunu yaz'); return; }
   const b = state.view === 'detail' ? curBuild() : null, useCtx = b && $('sorCtx').checked;
+  // Aynı soru (aynı build için) son 7 günde sorulduysa ücretsiz, kayıtlı cevabı göster
+  const nq = x => String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim();
+  const old = SOR.slice().reverse().find(x => x.a && nq(x.q) === nq(q) && (x.ctx || '') === (useCtx ? b.name : '') && Date.now() - (x.t || 0) < 7 * 864e5);
+  if (old){ SOR.push({q, ctx: old.ctx, a: old.a, src: old.src, t: Date.now(), cached: true}); $('sorQ').value = ''; saveSor(); renderSor(); toast('Bu soru daha önce soruldu, kayıtlı cevap gösterildi (ücretsiz)'); return; }
   const e = {q, ctx: useCtx ? b.name : '', a: null, t: Date.now()};
-  const gecmis = SOR.filter(x => x.a).slice(-3).map(x => ({q: x.q, a: x.a}));
+  const gecmis = SOR.filter(x => x.a && Date.now() - (x.t || 0) < 30 * 6e4).slice(-2).map(x => ({q: x.q, a: x.a.slice(0, 500)}));
   SOR.push(e); $('sorQ').value = ''; SOR_BUSY = true; $('sorBtn').disabled = true; renderSor();
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   fetch(w + '/sor', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({soru: q, baglam: useCtx ? sorContext(b) : '', gecmis})})
@@ -1841,7 +1845,7 @@ function askSor(){
       else if (r.ok) m = 'Boş cevap geldi, tekrar dene.';
       throw new Error(m);
     }))
-    .then(j => { e.a = j.text; e.src = j.kaynaklar || []; })
+    .then(j => { e.a = j.text; e.src = j.kaynaklar || []; e.cached = !!j.onbellek; })
     .catch(err => { e.err = 'Cevap alınamadı: ' + (err.message === 'Failed to fetch' ? 'Worker\'a ulaşılamadı (ağ engeli ya da Worker kapalı).' : err.message); })
     .then(() => { SOR_BUSY = false; $('sorBtn').disabled = false; saveSor(); renderSor(); });
 }
