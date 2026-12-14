@@ -280,6 +280,14 @@ td.click{cursor:pointer}
 }
 .bmbox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 4px;background:rgba(255,255,255,.02)}
 .bmbox .mut{margin-top:4px;line-height:1.45}
+.sorbox{max-width:860px;width:100%}
+.sorlist{max-height:58vh;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.sq{align-self:flex-end;max-width:85%;background:rgba(201,162,77,.14);border:1px solid rgba(201,162,77,.35);border-radius:12px 12px 2px 12px;padding:8px 12px;white-space:pre-wrap}
+.sa{border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 14px;line-height:1.55;background:rgba(255,255,255,.02)}
+.sa ul{margin:4px 0 4px 18px;padding:0}.sa li{margin:2px 0}.sa h4{margin:10px 0 4px;color:var(--gold2)}
+.sa .gn{color:var(--gold2);border-bottom:1px dotted rgba(201,162,77,.5);cursor:help}
+.sa .src{margin-top:8px;font-size:13px}.sa .src a{color:var(--mut);margin-right:10px;display:inline-block}
+.sa.err{border-color:var(--red2);color:var(--red2)}
 </style>
 </head>
 <body>
@@ -287,6 +295,7 @@ td.click{cursor:pointer}
   <div class="row" style="flex-wrap:nowrap;cursor:pointer" onclick="goHome()"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22b%22%20cx%3D%2250%25%22%20cy%3D%2235%25%22%20r%3D%2275%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235a1210%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23220807%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23090505%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff0c2%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23e2b660%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a8772c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3d58a%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22r%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f3d58a%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%238a6428%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e9c574%22/%3E%3C/linearGradient%3E%3Cfilter%20id%3D%22gl%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.2%22%20result%3D%22b%22/%3E%3CfeFlood%20flood-color%3D%22%23ff3b1f%22%20flood-opacity%3D%22.75%22/%3E%3CfeComposite%20in2%3D%22b%22%20operator%3D%22in%22/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22url%28%23b%29%22/%3E%3Crect%20x%3D%222.5%22%20y%3D%222.5%22%20width%3D%2259%22%20height%3D%2259%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22url%28%23r%29%22%20stroke-width%3D%222.2%22/%3E%3Crect%20x%3D%225.5%22%20y%3D%225.5%22%20width%3D%2253%22%20height%3D%2253%22%20rx%3D%228.5%22%20fill%3D%22none%22%20stroke%3D%22%23c9a45c%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%22.8%22/%3E%3Cg%20filter%3D%22url%28%23gl%29%22%3E%3Cg%20transform%3D%22translate%2811.00%2C41.31%29%20scale%280.02887%2C-0.02887%29%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%232a1206%22%20stroke-width%3D%2238.1%22%20paint-order%3D%22stroke%22%3E%3Cpath%20transform%3D%22translate%280%2C0%29%22%20d%3D%22M409%20700Q534%20700%20623.5%20658.5Q713%20617%20760.5%20538.5Q808%20460%20808.0%20350.0Q808%20240%20760.5%20161.5Q713%2083%20623.5%2041.5Q534%200%20409%200H30V10H43Q69%2010%2087.5%2028.5Q106%2047%20107%2073V627Q107%20653%2088.0%20671.5Q69%20690%2043%20690H31L30%20700ZM312%20650V50H389Q452%2050%20496.5%2086.0Q541%20122%20564.5%20189.0Q588%20256%20588.0%20350.0Q588%20444%20564.5%20511.0Q541%20578%20496.5%20614.0Q452%20650%20389%20650Z%22/%3E%3Cpath%20transform%3D%22translate%28812%2C0%29%22%20d%3D%22M501%20714H511V294H554Q582%20294%20596.0%20304.5Q610%20315%20619%20334H629L598%20189H511V64Q511%2042%20527.5%2026.0Q544%2010%20566%2010H577V0H239L240%2010H250Q273%2010%20289.5%2025.5Q306%2041%20306%2064V189H-15V199ZM306%20294V442L154%20294Z%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M32%2049.5l3%203-3%203-3-3z%22%20fill%3D%22%23e2b660%22/%3E%3Cpath%20d%3D%22M20%2052.5h8M36%2052.5h8%22%20stroke%3D%22%23c9a45c%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%22.9%22/%3E%3C/svg%3E" alt="" style="width:36px;height:36px;filter:drop-shadow(0 0 6px rgba(216,66,58,.45))"><h1>D4 Build Arşivi</h1></div>
   <div class="row">
     <button class="btn gold" onclick="openAdd()">+ Build Ekle</button>
+    <button class="btn" onclick="openSor()">Soru Sor</button>
     <button class="btn sm thbtn" id="thBtn" onclick="toggleTheme()" title="Aydınlık / karanlık"></button>
     <button class="btn sm" onclick="openSettings()">Ayarlar</button>
   </div>
@@ -345,6 +354,18 @@ td.click{cursor:pointer}
   </div>
 </div></div>
 
+<div class="modal" id="mSor"><div class="mbox sorbox">
+  <div class="row" style="justify-content:space-between"><h2>Soru Sor</h2><div class="row" style="gap:6px"><button class="btn sm" onclick="clearSor()">Geçmişi temizle</button><button class="btn sm" onclick="closeM('mSor')">Kapat</button></div></div>
+  <div class="mut">Diablo 4 hakkında ayrıntılı soru sor. Cevap wikilerde ve rehber sitelerinde aranır (Fextralife, Maxroll, Mobalytics, Icy Veins, Wowhead, Blizzard). Eşya ve yetenek adları oyun içi Türkçe adlarla gösterilir.</div>
+  <div id="sorList" class="sorlist"></div>
+  <div id="sorEx" class="row" style="gap:6px;margin:8px 0"></div>
+  <textarea id="sorQ" placeholder="Örnek: Bu buildde hangi glifleri önce yükseltmeliyim?" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))askSor()"></textarea>
+  <div class="row" style="justify-content:space-between;margin-top:6px">
+    <label id="sorCtxL" style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0"><input type="checkbox" id="sorCtx" checked style="width:auto"> <span id="sorCtxT">Açık build'i hesaba kat</span></label>
+    <button class="btn pri" id="sorBtn" onclick="askSor()">Sor</button>
+  </div>
+  <div class="mut" style="margin-top:6px">Her soru birkaç kuruşa mal olur (Claude API + web araması). Ctrl+Enter ile de gönderebilirsin.</div>
+</div></div>
 <div class="modal" id="mSet"><div class="mbox">
   <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="btn sm" onclick="closeM('mSet')">Kapat</button></div>
   <label>Oyun adları</label>
@@ -1746,6 +1767,84 @@ function glossary(b){
   ['Vulnerable','Lucky Hit','Critical Strike','Overpower','Fortify','Barrier','Imbuement','Paragon','Glyph','Aspect','Unique','Mythic Unique','Tempering','Masterworking','Pit','Helltide','Nightmare Dungeon','Torment'].forEach(add);
   return out.slice(0, 400).join('\n');
 }
+/* ================= Soru Sor (wikilerden cevap) ================= */
+const SKEY_SOR = 'd4builds_sor';
+let SOR = load(SKEY_SOR, []).filter(x => x && (x.a != null || x.err)), SOR_BUSY = false;
+function saveSor(){ try { localStorage.setItem(SKEY_SOR, JSON.stringify(SOR.slice(-30))); } catch(e){} }
+function sorContext(b){
+  if (!b) return '';
+  const v = V(b), L = [];
+  L.push('Build: ' + b.name + (b.cls ? ' (' + b.cls + ')' : '') + (v.title ? ' - tur: ' + v.title : '') + (b.source ? ' - kaynak: ' + b.source : ''));
+  if (v.skills && v.skills.length) L.push('Yetenek cubugu: ' + v.skills.map(x => x.name).join(', '));
+  if (v.tree && v.tree.length) L.push('Yetenek agaci: ' + v.tree.map(t => t.name + ' ' + (t.pts || '') + (t.mods && t.mods.length ? ' [' + t.mods.map(m => m.name).join(', ') + ']' : '')).join('; '));
+  if (v.passives && v.passives.length) L.push('Pasifler: ' + v.passives.map(x => x.name).join(', '));
+  if (v.spec && v.spec.length) L.push('Sinif mekanigi: ' + v.spec.map(x => x.name).join(', '));
+  if (v.gear && v.gear.length) L.push('Ekipman: ' + v.gear.map(g => g.slot + ': ' + g.name + (g.temper && g.temper.length ? ' (tavlama: ' + g.temper.map(t => t.lbl || t.id).join(', ') + ')' : '')).join('; '));
+  if (v.tal && v.tal.length) L.push('Tilsimlar: ' + v.tal.map(t => t.name).join(', '));
+  if (v.paragon && v.paragon.boards.length) L.push('Mukemmeliyet: ' + v.paragon.boards.map(p => p.name + (p.glyph ? ' / glif ' + p.glyph : '')).join('; '));
+  if (v.merc) L.push('Parali asker: ' + v.merc.primary + (v.merc.reinf ? ', takviye ' + v.merc.reinf : ''));
+  return L.join('\n').slice(0, 6000);
+}
+// Cevap metni: [[English Name]] -> resmi Türkçe ad; basit markdown
+function sorFormat(t){
+  const names = [];
+  let x = String(t || '').replace(/\[\[([^\]]{1,80})\]\]/g, (m, n) => { names.push(n.trim()); return '\u0001' + (names.length - 1) + '\u0002'; });
+  x = esc(x);
+  x = x.replace(/\u0001(\d+)\u0002/g, (m, i) => { const en = names[+i], t2 = tr(en); return '<span class="gn" title="' + esc(en) + '">' + esc(t2) + '</span>'; });
+  x = x.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const out = []; let inList = false;
+  x.split('\n').forEach(line => {
+    const l = line.trim();
+    const li = /^([-*•]|\d+[.)])\s+(.*)$/.exec(l);
+    if (li){ if (!inList){ out.push('<ul>'); inList = true; } out.push('<li>' + li[2] + '</li>'); return; }
+    if (inList){ out.push('</ul>'); inList = false; }
+    const h = /^#{1,4}\s+(.*)$/.exec(l);
+    if (h) out.push('<h4>' + h[1] + '</h4>'); else if (l) out.push('<p style="margin:4px 0">' + l + '</p>');
+  });
+  if (inList) out.push('</ul>');
+  return out.join('');
+}
+function renderSor(){
+  const list = $('sorList'); if (!list) return;
+  list.innerHTML = SOR.map(e => '<div class="sq">' + esc(e.q) + (e.ctx ? '<div class="mut" style="font-size:12px;margin-top:2px">Build: ' + esc(e.ctx) + '</div>' : '') + '</div>' +
+    (e.err ? '<div class="sa err">' + esc(e.err) + '</div>' : e.a == null ? '<div class="sa mut">Aranıyor ve cevap yazılıyor... (10-30 saniye sürebilir)</div>' :
+      '<div class="sa">' + sorFormat(e.a) + ((e.src || []).length ? '<div class="src">Kaynaklar: ' + e.src.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + esc(k.title.slice(0, 60)) + '</a>').join('') + '</div>' : '') + '</div>')).join('') ||
+    '<div class="mut">Henüz soru yok.</div>';
+  list.scrollTop = list.scrollHeight;
+}
+function openSor(){
+  const b = state.view === 'detail' ? curBuild() : null;
+  $('sorCtxL').style.display = b ? 'flex' : 'none';
+  if (b) $('sorCtxT').textContent = 'Açık build\'i hesaba kat: ' + b.name;
+  const ex = b ? ['Bu buildde hangi glifleri önce yükseltmeliyim?', 'Bu buildin zayıf yanları neler, nasıl kapatılır?', 'Bu builddeki mitik eşsizler nereden düşer?']
+    : ['Elmas Zihin Mührü nereden düşer?', 'Büyülenmiş Çelik setinin bonusları neler?', 'Hasar türleri (çarpımsal ve toplamsal) nasıl hesaplanır?'];
+  $('sorEx').innerHTML = ex.map(q => '<button class="chip" onclick="$(\'sorQ\').value=this.textContent;$(\'sorQ\').focus()">' + esc(q) + '</button>').join('');
+  renderSor(); $('mSor').classList.add('on'); setTimeout(() => { try { $('sorQ').focus(); } catch(e){} }, 50);
+}
+function clearSor(){ SOR = []; saveSor(); renderSor(); }
+function askSor(){
+  if (SOR_BUSY) return;
+  const q = $('sorQ').value.trim(); if (!q){ toast('Önce sorunu yaz'); return; }
+  const b = state.view === 'detail' ? curBuild() : null, useCtx = b && $('sorCtx').checked;
+  const e = {q, ctx: useCtx ? b.name : '', a: null, t: Date.now()};
+  const gecmis = SOR.filter(x => x.a).slice(-3).map(x => ({q: x.q, a: x.a}));
+  SOR.push(e); $('sorQ').value = ''; SOR_BUSY = true; $('sorBtn').disabled = true; renderSor();
+  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
+  fetch(w + '/sor', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({soru: q, baglam: useCtx ? sorContext(b) : '', gecmis})})
+    .then(r => r.json().catch(() => ({})).then(j => {
+      if (r.ok && j.text) return j;
+      let m = j.error || ('HTTP ' + r.status);
+      if (r.status === 400 && !j.error) m = 'Worker eski sürüm: Cloudflare\'da worker.js\'in son halini yapıştırıp Deploy et.';
+      else if (r.status === 501) m = 'Worker\'da API anahtarı yok: Settings > Variables and Secrets altına ANTHROPIC_API_KEY (Secret) ekle.';
+      else if (r.status === 403) m = 'Worker isteği reddetti (kaynak izni): ' + m;
+      else if (r.status === 502) m = 'Claude API hatası: ' + m;
+      else if (r.ok) m = 'Boş cevap geldi, tekrar dene.';
+      throw new Error(m);
+    }))
+    .then(j => { e.a = j.text; e.src = j.kaynaklar || []; })
+    .catch(err => { e.err = 'Cevap alınamadı: ' + (err.message === 'Failed to fetch' ? 'Worker\'a ulaşılamadı (ağ engeli ya da Worker kapalı).' : err.message); })
+    .then(() => { SOR_BUSY = false; $('sorBtn').disabled = false; saveSor(); renderSor(); });
+}
 function aiTranslate(b, key, text){
   b.trCache = b.trCache || {};
   if (b.trCache[key]) return Promise.resolve(b.trCache[key]);
@@ -1912,7 +2011,7 @@ function boardLayout(p, cls){
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { infPagesFromMsg, bmCode, infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { sorFormat, sorContext, infPagesFromMsg, bmCode, infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
