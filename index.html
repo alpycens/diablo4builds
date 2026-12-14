@@ -278,6 +278,8 @@ td.click{cursor:pointer}
   .hero h2{font-size:20px}
   .stabs{top:53px}
 }
+.bmbox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 4px;background:rgba(255,255,255,.02)}
+.bmbox .mut{margin-top:4px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -305,6 +307,11 @@ td.click{cursor:pointer}
     <label>Build linki</label>
     <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="Mobalytics, Maxroll ya da InfinityBuilds build linki"><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
     <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
+    <div class="bmbox">
+      <b>InfinityBuilds için tek tık</b>
+      <div class="mut">Bu site sunucudan gelen isteği bot korumasıyla engelliyor, o yüzden build'i kendi tarayıcından gönderiyoruz. Aşağıdaki düğmeyi bir kere <b>yer imleri çubuğuna sürükle</b>. Sonra InfinityBuilds'te bir build açıkken o yer imine tıkla; build bu sitede açılır ve kaydedilir.</div>
+      <div class="row" style="margin-top:6px"><a class="btn pri" id="bmLink" href="#" onclick="return bmHelp(event)">D4 Arşivine Gönder</a><button class="btn sm" onclick="copyBm()">Kodu kopyala</button></div>
+    </div>
     <label>veya kaydedilmiş sayfa (Ctrl+S ile .html)</label>
     <input type="file" accept=".html,.htm" onchange="importHtmlFile(event)">
     <label>veya sayfa metnini yapıştır</label>
@@ -982,6 +989,48 @@ function infinityBuild(html, M, url){
     tags: o.season ? ['Season ' + o.season] : [], variants, active: Math.max(0, (o.variants || []).findIndex(v => v.id === hv)),
     notes: '', guide};
 }
+// Yer imi (bookmarklet): InfinityBuilds sayfasında, kullanıcının kendi tarayıcısında çalışır.
+// Sayfadaki build verisini (self.__next_f) bu uygulamaya postMessage ile yollar; sunucu isteği yapılmaz.
+function bmCode(){
+  const app = location.origin + location.pathname, org = location.origin;
+  const src = "(function(){var f=self.__next_f;if(!f||!/infinitybuilds\\.gg$/.test(location.hostname)){alert('Bunu bir InfinityBuilds build sayfasindayken tikla.');return}" +
+    "var ld=[].map.call(document.querySelectorAll('script[type=\"application/ld+json\"]'),function(s){return s.textContent});" +
+    "var d={type:'d4-inf',url:location.href.split('?')[0].split('#')[0],title:document.title,f:JSON.parse(JSON.stringify(f)),ld:ld};" +
+    "var w=window.open(" + JSON.stringify(app + '#inf') + ",'d4arsiv');if(!w){alert('Acilir pencere engellendi. Bu site icin acilir pencerelere izin ver.');return}" +
+    "var n=0,t=setInterval(function(){n++;try{w.postMessage(d," + JSON.stringify(org) + ")}catch(e){}if(n>60)clearInterval(t)},500);" +
+    "window.addEventListener('message',function(e){if(e.origin===" + JSON.stringify(org) + "&&e.data==='d4-ok')clearInterval(t)})})();";
+  return 'javascript:' + encodeURIComponent(src).replace(/%20/g, ' ');
+}
+function setupBm(){ const a = document.getElementById('bmLink'); if (a && a.setAttribute) a.setAttribute('href', bmCode()); }
+function bmHelp(e){ if (e && e.preventDefault) e.preventDefault(); toast('Tıklama yerine bu düğmeyi yer imleri çubuğuna sürükle'); return false; }
+function copyBm(){
+  const c = bmCode();
+  (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => toast('Kopyalandı: yeni bir yer imi oluşturup adres (URL) alanına yapıştır'))
+    .catch(() => { $('fRaw').value = c; toast('Kod metin kutusuna kondu; oradan kopyala'); });
+}
+let INF_LAST = '';
+function infPagesFromMsg(d){
+  const esc2 = x => JSON.stringify(x).replace(/<\//g, '<\\/');
+  let h = '<html><head><title>' + esc(d.title || '') + '</title>';
+  (d.ld || []).forEach(t => { h += '<script type="application/ld+json">' + String(t).replace(/<\//g, '<\\/') + '<\/script>'; });
+  (d.f || []).forEach(x => { h += '<script>self.__next_f.push(' + esc2(x) + ')<\/script>'; });
+  return h + '</head><body>infinitybuilds</body></html>';
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('message', e => {
+  let host = ''; try { host = new URL(e.origin).hostname; } catch(err){}
+  if (!/(^|\.)infinitybuilds\.gg$/.test(host)) return;
+  const d = e.data; if (!d || d.type !== 'd4-inf' || !Array.isArray(d.f)) return;
+  try { e.source && e.source.postMessage('d4-ok', e.origin); } catch(err){}
+  const key = d.url + '|' + d.f.length;
+  if (key === INF_LAST) return; INF_LAST = key;
+  toast('InfinityBuilds build\'i alındı, işleniyor...');
+  const msgEl = $('fetchMsg');
+  loadMxMap().then(M => {
+    const b = infinityBuild(infPagesFromMsg(d), M, d.url);
+    if (!b || !b.variants.length) throw new Error('build verisi bulunamadı');
+    addBuild(b); toast('InfinityBuilds verisi alındı: ' + b.variants.length + ' tür');
+  }).catch(err => { INF_LAST = ''; toast('InfinityBuilds verisi işlenemedi: ' + err.message); if (msgEl) msgEl.textContent = 'InfinityBuilds verisi işlenemedi: ' + err.message; });
+});
 function handleInfinity(html, url, msg){
   if (msg) msg.innerHTML = 'InfinityBuilds sayfası alındı, isimler çözülüyor...';
   return loadMxMap().then(M => {
@@ -1181,6 +1230,7 @@ function fetchUrl(){
   if (!url){ msg.textContent = 'Link gir.'; return; }
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   msg.textContent = 'Çekiliyor...';
+  if (/infinitybuilds\.gg/i.test(url)) msg.textContent = 'Çekiliyor... (InfinityBuilds çoğu zaman sunucu isteğini engelliyor; olmazsa aşağıdaki yer imini kullan)';
   fetch(w + '/?url=' + encodeURIComponent(url)).then(r => r.text().then(t => {
       if (r.ok) return t;
       let why = 'HTTP ' + r.status;
@@ -1192,7 +1242,10 @@ function fetchUrl(){
     .then(html => handleHtml(html, url, msg))
     .catch(e => {
       let extra = '';
-      if (/infinitybuilds\.gg/i.test(url)){ infDiag(url, e.status || 0, e.message, e.body || ''); extra = '<br><b style="color:var(--gold2)">"infinity-ornek.json" adlı inceleme dosyası indirildi. Bu dosyayı Claude\'a gönder.</b>'; }
+      if (/infinitybuilds\.gg/i.test(url)){
+        if (/bot koruması/.test(e.message)) extra = '<br><b style="color:var(--gold2)">InfinityBuilds için aşağıdaki "D4 Arşivine Gönder" yer imini kullan.</b>';
+        else { infDiag(url, e.status || 0, e.message, e.body || ''); extra = '<br><b style="color:var(--gold2)">"infinity-ornek.json" adlı inceleme dosyası indirildi. Bu dosyayı Claude\'a gönder.</b>'; }
+      }
       msg.innerHTML = '<b style="color:var(--red2)">Çekilemedi: ' + esc(e.message) + '</b>' + extra + '<br>Sayfayı Ctrl+S ile "Yalnızca HTML" kaydedip aşağıdan dosya olarak yükleyebilirsin.';
     });
 }
@@ -1226,6 +1279,7 @@ function pickCls(c){
   $('clsPick').innerHTML = CLASSES.map(k => '<button type="button" class="cbtn' + (k === c ? ' on' : '') + '" style="--c:' + ccol(k) + '" onclick="pickCls(\'' + k + '\')">' + ico(k) + '<span>' + esc(clsName(k)) + '</span></button>').join('');
 }
 function openAdd(id){
+  try { setupBm(); } catch(e){}
   state.editId = id || null;
   const b = id ? state.builds.find(x => x.id === id) : null;
   $('mAddTitle').textContent = id ? 'Build Düzenle' : 'Build Ekle';
@@ -1858,7 +1912,7 @@ function boardLayout(p, cls){
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { infPagesFromMsg, bmCode, infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
