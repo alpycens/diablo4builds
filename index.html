@@ -1294,9 +1294,10 @@ function boardSvg(p, size, layout){
   const S = size || 10, W = 21 * S;
   return '<svg class="psvg" viewBox="0 0 ' + W + ' ' + W + '" xmlns="http://www.w3.org/2000/svg">' + boardInner(p, S, layout, true) + '</svg>';
 }
-function boardInner(p, size, layout, frame){
+function boardInner(p, size, layout, frame, lit){
   const S = size || 10, W = 21 * S;
   const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
+  (lit || []).forEach(k => sel.add(k));
   const pr = new Set((p.prio || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
   const gid = 'g' + Math.random().toString(36).slice(2, 7);
   let s = '<defs>' +
@@ -1337,27 +1338,39 @@ function boardInner(p, size, layout, frame){
   return s;
 }
 // Birleşik görünüm: panoları kapılarından birbirine bağlı tek harita olarak çiz
+const GATES4 = [[10,0,0,-1],[0,10,-1,0],[20,10,1,0],[10,20,0,1]];
+function gateReached(p, g){
+  const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (sel.has((g[0] + dx) + ',' + (g[1] + dy))) return true;
+  return false;
+}
 function boardPositions(bs){
-  if (bs.length && bs.every(p => typeof p.x === 'number' && typeof p.y === 'number')) return bs.map(p => [p.x, -p.y]);
-  const G = [[10,0,0,-1],[0,10,-1,0],[20,10,1,0],[10,20,0,1]];
-  const pos = [], taken = {};
-  const reach = (p, g) => { const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (sel.has((g[0] + dx) + ',' + (g[1] + dy))) return true; return false; };
-  const entry = p => { const e = rotPt(11, 21, p.rot || 0); return G.find(g => g[0] === e[0] && g[1] === e[1]) || G[3]; };
-  bs.forEach((p, i) => {
-    if (!i){ pos.push([0, 0]); taken['0,0'] = 1; return; }
-    const en = entry(p); let best = null, exact = false;
-    for (let j = i - 1; j >= 0 && !exact; j--){
-      for (const g of G){
-        const c = [pos[j][0] + g[2], pos[j][1] + g[3]];
-        if (taken[c.join(',')] || !reach(bs[j], g)) continue;
-        if (en[2] === -g[2] && en[3] === -g[3]){ best = c; exact = true; break; }
-        if (!best) best = c;
+  // Mobalytics koordinatlarında x ve y yer değiştirmiş (kapı bağlantılarıyla doğrulandı)
+  if (bs.length && bs.every(p => typeof p.x === 'number' && typeof p.y === 'number')) return bs.map(p => [p.y, p.x]);
+  // Konum yoksa: iki tarafın yolu da ortak kapıya ulaşacak şekilde panoları açgözlü yerleştir
+  const n = bs.length, pos = new Array(n).fill(null), taken = {};
+  const opp = g => GATES4.find(x => x[2] === -g[2] && x[3] === -g[3]);
+  const start = Math.max(0, bs.findIndex(p => /start/i.test(p.name || '') || /_00$/.test(p.slug || '')));
+  pos[start] = [0, 0]; taken['0,0'] = start;
+  for (let step = 1; step < n; step++){
+    let best = null;
+    for (let i = 0; i < n && !best; i++){
+      if (pos[i]) continue;
+      for (let j = 0; j < n && !best; j++){
+        if (!pos[j]) continue;
+        for (const g of GATES4){
+          const c = [pos[j][0] + g[2], pos[j][1] + g[3]];
+          if (taken[c.join(',')] != null) continue;
+          if (gateReached(bs[j], g) && gateReached(bs[i], opp(g))){ best = [i, c]; break; }
+        }
       }
     }
-    if (!best){ let x = pos[i - 1][0] + 1; while (taken[x + ',' + pos[i - 1][1]]) x++; best = [x, pos[i - 1][1]]; }
-    pos.push(best); taken[best.join(',')] = 1;
-  });
+    if (!best){
+      const i = pos.findIndex(q => !q); let x = 1; while (taken[x + ',0'] != null) x++;
+      best = [i, [x, 0]];
+    }
+    pos[best[0]] = best[1]; taken[best[1].join(',')] = best[0];
+  }
   return pos;
 }
 function paragonCombined(b, v){
@@ -1366,25 +1379,37 @@ function paragonCombined(b, v){
   const S = 10, B = 21 * S, pos = boardPositions(bs);
   const minX = Math.min.apply(null, pos.map(q => q[0])), minY = Math.min.apply(null, pos.map(q => q[1]));
   const cols = Math.max.apply(null, pos.map(q => q[0])) - minX + 1, rows = Math.max.apply(null, pos.map(q => q[1])) - minY + 1;
+  // Komşu panolarda iki yol da ortak kapıya ulaşıyorsa kapıları yak ve aralarını bağla
+  const lit = bs.map(() => []), links = [];
+  const at = {}; pos.forEach((q, k) => { at[q[0] + ',' + q[1]] = k; });
+  bs.forEach((p, k) => GATES4.forEach(g => {
+    const n = at[(pos[k][0] + g[2]) + ',' + (pos[k][1] + g[3])]; if (n == null || n < k && false) return;
+    const og = GATES4.find(x => x[2] === -g[2] && x[3] === -g[3]);
+    if (n !== undefined && gateReached(p, g) && gateReached(bs[n], og)){
+      lit[k].push(g[0] + ',' + g[1]);
+      if (k < n) links.push([(pos[k][0] - minX) * B + g[0] * S + S / 2, (pos[k][1] - minY) * B + g[1] * S + S / 2, (pos[n][0] - minX) * B + og[0] * S + S / 2, (pos[n][1] - minY) * B + og[1] * S + S / 2]);
+    }
+  }));
   let s = '';
   bs.forEach((p, k) => {
     const i = v.paragon.boards.indexOf(p), ox = (pos[k][0] - minX) * B, oy = (pos[k][1] - minY) * B;
-    s += '<g transform="translate(' + ox + ',' + oy + ')" style="cursor:pointer" onclick="openBoard(' + i + ')">' + boardInner(p, S, boardLayout(p, b.cls), false) +
+    s += '<g transform="translate(' + ox + ',' + oy + ')" style="cursor:pointer" onclick="openBoard(' + i + ')">' + boardInner(p, S, boardLayout(p, b.cls), false, lit[k]) +
       '<text x="' + (B / 2) + '" y="' + (S * 1.9) + '" text-anchor="middle" fill="#ecd49a" font-family="Cinzel,serif" font-size="' + S * 1.1 + '" style="paint-order:stroke" stroke="#000" stroke-width="3">' + (i + 1) + '. ' + esc(tr(p.name)) + (p.glyph ? ' - ' + esc(tr(p.glyph)) : '') + '</text></g>';
   });
   const z = state.pzoom || 1;
   return '<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn sm" onclick="state.pzoom=Math.max(.5,(state.pzoom||1)-.25);render()">-</button><span class="mut">' + Math.round(z * 100) + '%</span><button class="btn sm" onclick="state.pzoom=Math.min(3,(state.pzoom||1)+.25);render()">+</button></div>' +
-    '<div class="pcomb"><svg viewBox="0 0 ' + cols * B + ' ' + rows * B + '" style="width:' + Math.round(z * 100) + '%;min-width:' + Math.round(cols * 160 * z) + 'px;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#070505"/>' + s + '</svg></div>' +
+    '<div class="pcomb"><svg viewBox="0 0 ' + cols * B + ' ' + rows * B + '" style="width:' + Math.round(z * 100) + '%;min-width:' + Math.round(cols * 160 * z) + 'px;height:auto;display:block;--c:' + ccol(b.cls) + '" xmlns="http://www.w3.org/2000/svg"><defs><filter id="lkf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="100%" height="100%" fill="#070505"/>' + s +
+    links.map(l => '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" stroke="var(--c)" stroke-width="7" opacity=".5" filter="url(#lkf)"/><line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" stroke="#f3e2bd" stroke-width="2.2"/>').join('') + '</svg></div>' +
     (bs.every(p => typeof p.x === 'number') ? '' : '<div class="mut" style="margin-top:6px">Bu kaynak panoların yerini vermiyor; yerleşim seçili yolun kapılarından hesaplandı.</div>');
 }
 function paragonMap(v){
   const bs = v.paragon.boards.filter(p => typeof p.x === 'number');
   if (bs.length < 2) return '';
-  const xs = bs.map(p => p.x), ys = bs.map(p => -p.y), minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
+  const xs = bs.map(p => p.y), ys = bs.map(p => p.x), minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
   const cols = Math.max.apply(null, xs) - minX + 1, rows = Math.max.apply(null, ys) - minY + 1, S = 62;
   let s = '<svg viewBox="0 0 ' + (cols * S) + ' ' + (rows * S) + '" style="width:100%;max-width:' + (cols * 90) + 'px;height:auto" xmlns="http://www.w3.org/2000/svg">';
   bs.forEach(p => {
-    const i = v.paragon.boards.indexOf(p), x = (p.x - minX) * S, y = (-p.y - minY) * S;
+    const i = v.paragon.boards.indexOf(p), x = (p.y - minX) * S, y = (p.x - minY) * S;
     s += '<g style="cursor:pointer" onclick="openBoard(' + i + ')"><rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (S - 6) + '" height="' + (S - 6) + '" rx="6" fill="#16100d" stroke="var(--c)" stroke-width="1.5"/>' +
       '<text x="' + (x + S / 2) + '" y="' + (y + S / 2 - 4) + '" text-anchor="middle" fill="#ecd49a" font-family="Cinzel,serif" font-size="16">' + (i + 1) + '</text>' +
       '<text x="' + (x + S / 2) + '" y="' + (y + S / 2 + 12) + '" text-anchor="middle" fill="#9c9082" font-size="6.5">' + esc(tr(p.name).slice(0, 18)) + '</text></g>';
