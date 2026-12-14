@@ -985,10 +985,26 @@ function infinityBuild(html, M, url){
 function handleInfinity(html, url, msg){
   if (msg) msg.innerHTML = 'InfinityBuilds sayfası alındı, isimler çözülüyor...';
   return loadMxMap().then(M => {
+    if (!M.an) throw new Error('maxroll-map.json eski sürüm. GitHub\'a yeni maxroll-map.json dosyasını yükle (tarayıcıda Ctrl+F5 ile yenile).');
     const b = infinityBuild(html, M, url);
-    if (!b || !b.variants.length) throw new Error('Sayfada build verisi bulunamadı');
+    if (!b || !b.variants.length){
+      const kb = Math.round(html.length / 1024), title = ((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || '').trim();
+      const blocked = /just a moment|cf-chl|challenge-platform|attention required|access denied/i.test(html.slice(0, 20000));
+      throw new Error((blocked ? 'Site, Worker\'ın isteğini bot koruması ile engelledi' : 'Sayfada build verisi bulunamadı') + ' (gelen sayfa ' + kb + ' KB' + (title ? ', başlık: ' + title.slice(0, 70) : '') + ', veri parçası: ' + (html.indexOf('__next_f') >= 0 ? 'var' : 'yok') + ')');
+    }
     addBuild(b); toast('InfinityBuilds verisi alındı: ' + b.variants.length + ' tür');
-  }).catch(e => { if (msg) msg.innerHTML = '<b style="color:var(--red2)">InfinityBuilds verisi işlenemedi: ' + esc(e.message) + '</b><br>Sayfayı Ctrl+S ile "Yalnızca HTML" kaydedip aşağıdan dosya olarak yükleyebilirsin.'; });
+  }).catch(e => {
+    infDiag(url, 200, e.message, html);
+    if (msg) msg.innerHTML = '<b style="color:var(--red2)">InfinityBuilds verisi işlenemedi: ' + esc(e.message) + '</b><br><b style="color:var(--gold2)">"infinity-ornek.json" adlı inceleme dosyası indirildi. Bu dosyayı Claude\'a gönder.</b><br>Bu arada sayfayı Ctrl+S ile "Yalnızca HTML" kaydedip aşağıdan dosya olarak da yükleyebilirsin.';
+  });
+}
+// Çekme ya da okuma başarısız olursa: Worker'ın ne getirdiğini dosyaya yaz, Claude'a gönderilsin
+function infDiag(url, status, err, body){
+  let mapInfo = '';
+  try { mapInfo = MXMAP ? ('an:' + !!MXMAP.an + ' asp:' + !!MXMAP.asp) : 'yüklenmedi'; } catch(e){}
+  const pack = {kaynak: url || '', tarih: new Date().toISOString(), worker: (state.settings.worker || DEFAULT_WORKER), durum: status, hata: err,
+    harita: mapInfo, uygulama: 'inf-1', boyut: (body || '').length, sayfa: String(body || '').slice(0, 1500000)};
+  try { downloadText('infinity-ornek.json', JSON.stringify(pack)); } catch(e){}
 }
 
 /* ================= Metin ayrıştırıcı (diğer siteler) ================= */
@@ -1165,9 +1181,20 @@ function fetchUrl(){
   if (!url){ msg.textContent = 'Link gir.'; return; }
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   msg.textContent = 'Çekiliyor...';
-  fetch(w + '/?url=' + encodeURIComponent(url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  fetch(w + '/?url=' + encodeURIComponent(url)).then(r => r.text().then(t => {
+      if (r.ok) return t;
+      let why = 'HTTP ' + r.status;
+      if (/izin verilmeyen site/.test(t)) why += ' - Worker bu siteye izin vermiyor. Cloudflare\'de worker.js\'i son sürümle değiştirip Deploy\'a bas.';
+      else if (/just a moment|cf-chl|challenge|attention required|access denied/i.test(t)) why += ' - Site, Worker\'ın isteğini bot koruması ile engelledi.';
+      else if (r.status === 403 || r.status === 503) why += ' - Site isteği reddetti.';
+      const err = new Error(why); err.body = t; err.status = r.status; throw err;
+    }))
     .then(html => handleHtml(html, url, msg))
-    .catch(e => { msg.textContent = 'Çekilemedi: ' + e.message + '. Sayfayı Ctrl+S ile kaydedip dosya olarak yükleyebilirsin.'; });
+    .catch(e => {
+      let extra = '';
+      if (/infinitybuilds\.gg/i.test(url)){ infDiag(url, e.status || 0, e.message, e.body || ''); extra = '<br><b style="color:var(--gold2)">"infinity-ornek.json" adlı inceleme dosyası indirildi. Bu dosyayı Claude\'a gönder.</b>'; }
+      msg.innerHTML = '<b style="color:var(--red2)">Çekilemedi: ' + esc(e.message) + '</b>' + extra + '<br>Sayfayı Ctrl+S ile "Yalnızca HTML" kaydedip aşağıdan dosya olarak yükleyebilirsin.';
+    });
 }
 function importHtmlFile(e){
   const f = e.target.files[0]; if (!f) return;
