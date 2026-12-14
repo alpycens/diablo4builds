@@ -280,8 +280,18 @@ td.click{cursor:pointer}
 }
 .bmbox{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 4px;background:rgba(255,255,255,.02)}
 .bmbox .mut{margin-top:4px;line-height:1.45}
-.sorbox{max-width:860px;width:100%}
-.sorlist{max-height:58vh;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.sorpanel{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);z-index:60;display:none;flex-direction:column;background:linear-gradient(180deg,var(--s1),var(--s0));border-left:1px solid var(--gold);box-shadow:-12px 0 40px rgba(0,0,0,.55)}
+.sorpanel.on{display:flex}
+.sorhead{flex:none;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sorlist{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sorfoot{flex:none;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.sorin{display:flex;gap:8px;align-items:flex-end}
+.sorin textarea{flex:1;min-width:0;min-height:44px;max-height:30vh;resize:vertical;margin:0}
+.sorctx{display:flex;gap:6px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:none;letter-spacing:0;cursor:pointer}
+.sorctx input{width:auto;margin:0}
+.sorex{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sorex .chip{white-space:normal;text-align:left;width:100%}
+@media(max-width:640px){.sorpanel{width:100vw;border-left:none}}
 .sq{align-self:flex-end;max-width:85%;background:rgba(201,162,77,.14);border:1px solid rgba(201,162,77,.35);border-radius:12px 12px 2px 12px;padding:8px 12px;white-space:pre-wrap}
 .sa{border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 14px;line-height:1.55;background:rgba(255,255,255,.02)}
 .sa ul{margin:4px 0 4px 18px;padding:0}.sa li{margin:2px 0}.sa h4{margin:10px 0 4px;color:var(--gold2)}
@@ -354,18 +364,24 @@ td.click{cursor:pointer}
   </div>
 </div></div>
 
-<div class="modal" id="mSor"><div class="mbox sorbox">
-  <div class="row" style="justify-content:space-between"><h2>Soru Sor</h2><div class="row" style="gap:6px"><button class="btn sm" onclick="clearSor()">Geçmişi temizle</button><button class="btn sm" onclick="closeM('mSor')">Kapat</button></div></div>
-  <div class="mut">Diablo 4 hakkında ayrıntılı soru sor. Cevap wikilerde ve rehber sitelerinde aranır (Fextralife, Maxroll, Mobalytics, Icy Veins, Wowhead, Blizzard). Eşya ve yetenek adları oyun içi Türkçe adlarla gösterilir.</div>
-  <div id="sorList" class="sorlist"></div>
-  <div id="sorEx" class="row" style="gap:6px;margin:8px 0"></div>
-  <textarea id="sorQ" placeholder="Örnek: Bu buildde hangi glifleri önce yükseltmeliyim?" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))askSor()"></textarea>
-  <div class="row" style="justify-content:space-between;margin-top:6px">
-    <label id="sorCtxL" style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0"><input type="checkbox" id="sorCtx" checked style="width:auto"> <span id="sorCtxT">Açık build'i hesaba kat</span></label>
-    <button class="btn pri" id="sorBtn" onclick="askSor()">Sor</button>
+<div class="sorpanel" id="mSor">
+  <div class="sorhead">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px">
+      <h2 style="margin:0">Soru Sor</h2>
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" onclick="clearSor()">Temizle</button><button class="btn sm" onclick="closeM('mSor')">Kapat</button></div>
+    </div>
+    <div class="mut" style="font-size:12px;margin-top:4px">Cevaplar Diablo 4 wikilerinden aranır; adlar oyun içi Türkçe gösterilir.</div>
   </div>
-  <div class="mut" style="margin-top:6px">Her yeni soru yaklaşık 1 cent tutar; aynı soru tekrar sorulursa kayıtlı cevap ücretsiz gelir. Ctrl+Enter ile de gönderebilirsin.</div>
-</div></div>
+  <div id="sorList" class="sorlist"></div>
+  <div class="sorfoot">
+    <label id="sorCtxL" class="sorctx"><input type="checkbox" id="sorCtx" checked> <span id="sorCtxT">Açık build'i hesaba kat</span></label>
+    <div class="sorin">
+      <textarea id="sorQ" rows="2" placeholder="Sorunu yaz..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askSor()}"></textarea>
+      <button class="btn pri" id="sorBtn" onclick="askSor()">Sor</button>
+    </div>
+    <div class="mut" style="font-size:11px;margin-top:4px">Enter: gönder · Shift+Enter: yeni satır · Yeni soru yaklaşık 1 cent, tekrar eden soru ücretsiz</div>
+  </div>
+</div>
 <div class="modal" id="mSet"><div class="mbox">
   <div class="row" style="justify-content:space-between"><h2>Ayarlar</h2><button class="btn sm" onclick="closeM('mSet')">Kapat</button></div>
   <label>Oyun adları</label>
@@ -1809,16 +1825,19 @@ function renderSor(){
   list.innerHTML = SOR.map(e => '<div class="sq">' + esc(e.q) + (e.ctx ? '<div class="mut" style="font-size:12px;margin-top:2px">Build: ' + esc(e.ctx) + '</div>' : '') + '</div>' +
     (e.err ? '<div class="sa err">' + esc(e.err) + '</div>' : e.a == null ? '<div class="sa mut">Aranıyor ve cevap yazılıyor... (10-30 saniye sürebilir)</div>' :
       '<div class="sa">' + sorFormat(e.a) + (e.cached ? '<div class="mut" style="font-size:12px;margin-top:6px">Kayıtlı cevap (ücretsiz)</div>' : '') + ((e.src || []).length ? '<div class="src">Kaynaklar: ' + e.src.map(k => '<a href="' + esc(k.url) + '" target="_blank" rel="noopener">' + esc(k.title.slice(0, 60)) + '</a>').join('') + '</div>' : '') + '</div>')).join('') ||
-    '<div class="mut">Henüz soru yok.</div>';
+    ('<div class="mut">Diablo 4 hakkında istediğini sor: düşme yerleri, set bonusları, hasar hesabı, build önerileri. Örnekler:</div><div class="sorex">' +
+      sorExamples().map(q => '<button class="chip" onclick="$(\'sorQ\').value=this.textContent;$(\'sorQ\').focus()">' + esc(q) + '</button>').join('') + '</div>');
   list.scrollTop = list.scrollHeight;
+}
+function sorExamples(){
+  const b = state.view === 'detail' ? curBuild() : null;
+  return b ? ['Bu buildde hangi glifleri önce yükseltmeliyim?', 'Bu buildin zayıf yanları neler, nasıl kapatılır?', 'Bu builddeki mitik eşsizler nereden düşer?']
+    : ['Elmas Zihin Mührü nereden düşer?', 'Büyülenmiş Çelik setinin bonusları neler?', 'Çarpımsal ve toplamsal hasar nasıl hesaplanır?'];
 }
 function openSor(){
   const b = state.view === 'detail' ? curBuild() : null;
   $('sorCtxL').style.display = b ? 'flex' : 'none';
   if (b) $('sorCtxT').textContent = 'Açık build\'i hesaba kat: ' + b.name;
-  const ex = b ? ['Bu buildde hangi glifleri önce yükseltmeliyim?', 'Bu buildin zayıf yanları neler, nasıl kapatılır?', 'Bu builddeki mitik eşsizler nereden düşer?']
-    : ['Elmas Zihin Mührü nereden düşer?', 'Büyülenmiş Çelik setinin bonusları neler?', 'Hasar türleri (çarpımsal ve toplamsal) nasıl hesaplanır?'];
-  $('sorEx').innerHTML = ex.map(q => '<button class="chip" onclick="$(\'sorQ\').value=this.textContent;$(\'sorQ\').focus()">' + esc(q) + '</button>').join('');
   renderSor(); $('mSor').classList.add('on'); setTimeout(() => { try { $('sorQ').focus(); } catch(e){} }, 50);
 }
 function clearSor(){ SOR = []; saveSor(); renderSor(); }
