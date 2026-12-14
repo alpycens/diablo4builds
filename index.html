@@ -303,7 +303,7 @@ td.click{cursor:pointer}
   <div class="row" style="justify-content:space-between"><h2 id="mAddTitle">Build Ekle</h2><button class="btn sm" onclick="closeM('mAdd')">Kapat</button></div>
   <div id="srcBox">
     <label>Build linki</label>
-    <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="Mobalytics ya da Maxroll build linki"><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="Mobalytics, Maxroll ya da InfinityBuilds build linki"><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
     <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
     <label>veya kaydedilmiş sayfa (Ctrl+S ile .html)</label>
     <input type="file" accept=".html,.htm" onchange="importHtmlFile(event)">
@@ -384,7 +384,7 @@ const LEFT_SLOTS = ['helm','chest-armor','gloves','pants','boots'];
 const RIGHT_SLOTS = ['amulet','ring-1','ring-2'];
 const SLOTS = ['Helm','Chest Armor','Gloves','Pants','Boots','Amulet','Ring 1','Ring 2','Ring','Weapon','Offhand','Off-Hand','Focus','Shield','Totem','Two-Handed Weapon','Two-Handed Slashing Weapon','Two-Handed Bludgeoning Weapon','Bludgeoning Weapon','Slashing Weapon','Dual-Wield Weapon 1','Dual-Wield Weapon 2','Ranged Weapon','Main Hand','Polearm','Quarterstaff','Glaive','Flail','Charm','Unique Charm','Talisman','Seal'];
 const SOURCES = [
-  {re:/mobalytics\.gg/i, name:'Mobalytics'}, {re:/maxroll\.gg/i, name:'Maxroll'},
+  {re:/mobalytics\.gg/i, name:'Mobalytics'}, {re:/maxroll\.gg/i, name:'Maxroll'}, {re:/infinitybuilds\.gg/i, name:'InfinityBuilds'},
   {re:/icy-veins\.com/i, name:'Icy Veins'}, {re:/d2core\.com/i, name:'D2Core'}
 ];
 const SMALL = {of:1,the:1,to:1,and:1,in:1,a:1,on:1,for:1,at:1,from:1,or:1};
@@ -516,10 +516,23 @@ function dropOf(name){
   if (!it){ const m = String(name).match(/^(.+?)\s*\(.*\)$/); if (m) it = DROPS.get(fold(m[1])); }
   return it || null;
 }
+// Yüz -> Güç Kodeksi zindanı (oyun verisi: TrackedReward TR_ASP_* -> Aspect -> Affix, DiabloTools/d4data 3.3.0)
+const ASP_DUNGEON = {"Great Storm Aspect":["Tomb of the Frozen","Fractured Peaks"],"Aspect of Torment":["Outer Gates","Fractured Peaks"],"Eluding Aspect":["Shrieking Caverns","Fractured Peaks"],"Flamewalker's Aspect":["Halls of Assembly","Fractured Peaks"],"Aspect of Piercing Cold":["Reaping","Fractured Peaks"],"Aspect of Tempering Blows":["Dead Harkening","Fractured Peaks"],"Aspect of Explosive Verve":["Overrun Halls","Fractured Peaks"],"Envenomed Aspect":["Path of Blood","Fractured Peaks"],"Aspect of Encircling Blades":["Deserted Adit","Fractured Peaks"],"Aspect of Voracious Rage":["Rotting Catacombs","Fractured Peaks"],"Tides of Blood Aspect":["Frigid Haem","Fractured Peaks"],"Aspect of Anemia":["Quietus Gallery","Fractured Peaks"],"Blast-Trapper's Aspect":["Interrogation Pens","Fractured Peaks"],"Aspect of Conflagration":["Light's Eye","Fractured Peaks"],"Aspect of the Protector":["Gateway to Learning","Fractured Peaks"],"Slaking Aspect":["Abandoned Camp","Fractured Peaks"],"Aspect of Coalesced Blood":["Vacant Halls","Fractured Peaks"],"Aspect of Hewed Flesh":["Wild Thicket","Fractured Peaks"],"Bone Breaker's Aspect":["Impaler's Delve","Fractured Peaks"],"Aspect of the Unsatiated":["Creaking Stage","Fractured Peaks"],"Energizing Aspect":["Sanguine Shrines","Fractured Peaks"],"Recharging Aspect":["Necrotic Chasm","Fractured Peaks"],"Aspect of Terror":["Desecrated Crypt","Hawezar"],"Aspect of Ancestral Echoes":["Tainted Aqueduct","Hawezar"],"Deadeye's Aspect":["Cloister of the Deserted","Hawezar"],"Aspect of the Ursine Horror":["Clamoring Halls","Hawezar"],"Aspect of the Followed Path":["Plagued Tunnels","Hawezar"],"Aspect of Singed Extremities":["Broken Tunnels","Hawezar"],"Archdruid's Aspect":["Silent Passage","Hawezar"],"Unyielding Commander's Aspect":["Halls of Subjection","Hawezar"],"Enshrouding Aspect":["Sunken Fortress","Hawezar"],"Brawler's Aspect":["Sunken Den","Hawezar"],"Aspect of Numbing Wrath":["Heathen's Bastion","Hawezar"],"Fastblood Aspect":["Awoken Cells","Hawezar"],"Aspect of Siphoned Victuals":["Sodden Gullet","Hawezar"],"Aspect of Bul-Kathos":["Light's Reform","Hawezar"],"Aspect of the Deflecting Barrier":["Scattered Halls","Hawezar"],"Earthstriker's Aspect":["Interrogation Rooms","Hawezar"],"Aspect of Shared Misery":["Passage of Enmity","Hawezar"],"Sacrificial Aspect":["Rotting Halls","Hawezar"],"Flash Fire Aspect":["Hunting Grounds","Hawezar"],"High Velocity Aspect":["Hall of Sacrifices","Hawezar"],"Vigorous Aspect":["Tarnished Quarters","Hawezar"],"Prodigy's Aspect":["Tribute Pens","Hawezar"],"Aspect of Natural Instincts":["Unstable Rampart","Kehjistan"],"Aspect of Putrefaction":["Throngs of Vice","Kehjistan"],"Aspect of Splintering Energy":["Desolate Sacellum","Kehjistan"],"Shifter's Aspect":["Memorial to the Crusade","Kehjistan"],"Aspect of Crippling Darkness":["Webbed Caverns","Kehjistan"],"Skinwalker's Aspect":["Ancient Wake","Kehjistan"],"Iron Blood Aspect":["Archives","Kehjistan"],"Veteran Brawler's Aspect":["Overthrown Detention","Kehjistan"],"Vengeful Aspect":["Torrid Chambers","Kehjistan"],"Opportunist's Aspect":["Reformatory","Kehjistan"],"Aspect of Corruption":["Hideout Corridors","Kehjistan"],"Hulking Aspect":["Gallery of Destruction","Kehjistan"],"Wind Striker Aspect":["Raided Halls","Kehjistan"],"Aspect of Vocalized Empowerment":["Foul Lair","Kehjistan"],"Vanquishing Aspect":["Antechamber","Kehjistan"],"Incendiary Aspect":["Sullied Crypt","Kehjistan"],"Aspect of the Damned":["Fortified Cave","Kehjistan"],"Needleflare Aspect":["Occult Forums","Kehjistan"],"Aspect of Reanimation":["Wolfrun Chase","Scosglen"],"Ghostwalker Aspect":["Corrupted Keep","Scosglen"],"Aspect of the Relentless Armsmaster":["Rustling Hideaway","Scosglen"],"Aspect of Uncanny Treachery":["Burning Keep","Scosglen"],"Aspect of Efficiency":["Crimson Passages","Scosglen"],"Aspect of Quicksand":["Den of Woe","Scosglen"],"Aspect of Debilitating Darkness":["Keepers' Quarters","Scosglen"],"Aspect of the Dire Whirlwind":["Halls of Ember","Scosglen"],"Aspect of Gloom":["Swarm Bed","Scosglen"],"Aspect of Arrow Storms":["Travelers' Ruin","Scosglen"],"Bladedancer's Aspect":["Precarious Thicket","Scosglen"],"Cheat's Aspect":["Hallowed Halls","Scosglen"],"Charged Aspect":["Abandoned Outpost","Scosglen"],"Overcharged Aspect":["Hollow Caverns","Scosglen"],"Edgemaster's Aspect":["Lush Ruins","Scosglen"],"Death Wish Aspect":["Mournful Hollows","Scosglen"],"Aspect of Inner Calm":["Encroaching Thickets","Scosglen"],"Snowveiled Aspect":["Infested Tunnels","Scosglen"],"Crashstone Aspect":["Lower Ward","Scosglen"],"Aspect of Ancestral Force":["Sodden Crypt","Scosglen"],"Shadowslicer Aspect":["Overgrown Grotto","Scosglen"],"Aspect of the Expectant":["Labyrinth of Rot","Scosglen"],"Requiem Aspect":["Shipwreck Respite","Scosglen"],"Ballistic Aspect":["Grieving Woods","Scosglen"],"Aspect of Piercing Static":["Burial Cairns","Scosglen"],"Aspect of Volatile Shadows":["Sorrow's Gate","Dry Steppes"],"Aspect of Potent Blood":["Desolate Outskirts","Dry Steppes"],"Shepherd's Aspect":["Bloodied Plateau","Dry Steppes"],"Rapid Aspect":["Grand Gathering","Dry Steppes"],"Aspect of the Iron Warrior":["Fetid Field","Dry Steppes"],"Aspect of the Umbral":["Cairn Downfall","Dry Steppes"],"Aspect of Perpetual Stomping":["Meat Storage","Dry Steppes"],"Aspect of Might":["Path of the Devoted","Dry Steppes"],"Aspect of Biting Cold":["Unearthed Crypt","Dry Steppes"],"Aspect of the Calm Breeze":["Binding Corridors","Dry Steppes"],"Trickster's Aspect":["Offal Pits","Dry Steppes"],"Splintering Aspect":["Sanguine Alley","Dry Steppes"],"Aspect of the Bounding Conduit":["Prime Halls","Dry Steppes"],"Storm Swell Aspect":["Rotting Penitentiary","Dry Steppes"],"Aspect of Serration":["Drawing Fold","Dry Steppes"],"Aspect of Retaliation":["Secluded Grotto","Dry Steppes"],"Ravenous Aspect":["Forsaken Gate","Dry Steppes"],"Aspect of Unstable Imbuements":["Main Hall","Dry Steppes"]};
+function aspectSource(name){
+  const k = Object.keys(ASP_DUNGEON).find(x => fold(x) === fold(name));
+  return k ? ASP_DUNGEON[k] : null;
+}
 function dropHtml(name){
   const it = dropOf(name);
   if (!it){
-    if (/aspect/i.test(name)) return '<div class="mut">Efsanevi yüzler için düşme verisi yok. Yüzler Güç Kodeksi\'nden ya da efsanevi eşyalardan çıkarılarak alınır.</div>';
+    if (/aspect/i.test(name)){
+      const a = aspectSource(name);
+      let h = '<div class="drop"><ul>';
+      if (a) h += '<li class="dungeon"><span class="t">Zindan: ' + esc(tr(a[0])) + '</span><span class="n">' + (a[1] ? esc(tr(a[1])) + ' · ' : '') + 'Zindanı ilk kez bitirince yüz Güç Kodeksi\'ne eklenir</span></li>';
+      h += '<li class="world"><span class="t">Efsanevi eşya</span><span class="n">Bu yüzü taşıyan efsanevi eşyalar dünyada düşebilir; Okültist\'te yüzü çıkarıp başka eşyaya aktarabilirsin</span></li>';
+      return h + '</ul>' + (a ? '<div class="mut" style="margin-top:8px">Zindan bilgisi: oyun verisi (DiabloTools/d4data 3.3.0)</div>' : '<div class="mut" style="margin-top:8px">Bu yüzün oyun verisinde zindan bağlantısı yok.</div>') + '</div>';
+    }
+    if (/charm|seal|talisman/i.test(String(arguments[1] || ''))) return '<div class="mut">Tılsım ve mühürlerin düşme yeri henüz veride yok.</div>';
     return '<div class="mut">' + (DROPS ? 'Bu eşya için düşme kaydı bulunamadı.' : 'Düşme verisi henüz yüklenmedi.') + '</div>';
   }
   const li = s => '<li class="' + esc(s.type) + '"><span class="t">' + esc(s.name_tr) + '</span>' + (s.note_tr ? '<span class="n">' + esc(s.note_tr) + '</span>' : '') + '</li>';
@@ -802,6 +815,182 @@ function maxrollBuild(pl, M, url){
     variants, active: act, notes: '', guide: guide.slice(0, 30), planner: pl.id};
 }
 
+/* ================= InfinityBuilds okuyucu ================= */
+// InfinityBuilds bir Next.js sitesi: build verisi sayfanın içindeki self.__next_f.push(...) parçalarında duruyor.
+// Kodlar oyun içi adların küçük harfli, tireli hali (affix-s04-corestat-dexterity); isimler maxroll-map.json'dan çözülür.
+function infFlight(html){
+  const re = /self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g; let m, out = '';
+  while ((m = re.exec(html))){ try { const a = JSON.parse(m[1]); if (a[0] === 1 && typeof a[1] === 'string') out += a[1]; } catch(e){} }
+  return out;
+}
+function grabJson(t, i){
+  let d = 0, s = false, e = false;
+  for (let j = i; j < t.length; j++){
+    const c = t[j];
+    if (s){ if (e) e = false; else if (c === '\\') e = true; else if (c === '"') s = false; continue; }
+    if (c === '"') s = true; else if (c === '[' || c === '{') d++; else if (c === ']' || c === '}'){ d--; if (!d) return t.slice(i, j + 1); }
+  }
+  return null;
+}
+function infBuildObj(t){
+  const k = t.indexOf('"variants":[{"id"'); if (k < 0) return null;
+  for (let p = k; p > 0 && p > k - 400000; p--){
+    if (t[p] !== '{') continue;
+    const g = grabJson(t, p); if (!g || g.length < k - p) continue;
+    try { const o = JSON.parse(g); if (o && o.variants && o.classId) return o; } catch(e){}
+  }
+  return null;
+}
+function infLidx(M, key){
+  M._l = M._l || {};
+  if (!M._l[key]){ const o = {}; Object.keys(M[key] || {}).forEach(k => { o[k.toLowerCase().replace(/_/g, '-')] = k; }); M._l[key] = o; }
+  return M._l[key];
+}
+function infItem(M, id){
+  if (!id) return '';
+  if (M.items[id]) return M.items[id];
+  const k = infLidx(M, 'items')[String(id).replace(/^item-/, '').replace(/-itm$/, '').toLowerCase().replace(/_/g, '-')];
+  return k ? M.items[k] : H(String(id).replace(/^item-/, '').replace(/-itm$/, '').replace(/_/g, '-'));
+}
+function infAffix(M, id){
+  const nid = (M.an || {})[String(id || '').replace(/^affix-/, '')];
+  return nid ? M.affix[nid] : null;
+}
+function infAspect(M, id){
+  const k = String(id || '').replace(/^aspect-/, '').replace(/-asp$/, '');
+  const nid = (M.asp || {})[k] || (M.an || {})[k.replace(/^asp-/, '')];
+  const a = nid && M.affix[nid];
+  return a && a[0] === 'a' ? a[1] : null;
+}
+function infStat(M, x, mwId){
+  if (!x || !x.affixId) return null;
+  const a = infAffix(M, x.affixId), v = x.value, mw = !!mwId && x.affixId === mwId;
+  if (!a) return {lbl: H(String(x.affixId).replace(/^affix-/, '').replace(/^(s\d\d|x\d)-/, '')), g: !!x.greater, mw};
+  if (a[0] === 'u') return null;
+  if (a[0] === 'a') return {lbl: a[1], g: false, mw};
+  if (a[0] === 't' && a[2]){ let i = 0; const d = a[2].replace(/\+?\[[^\]]*\]/g, m => (i++ === 0 && v != null) ? '+' + v + (/%/.test(m) ? '%' : '') : '').replace(/\s+/g, ' ').replace(/\s+([.,])/g, '$1').trim(); const sm = /^([^:]{3,40}):\s*(.+)$/.exec(d); return {lbl: sm ? sm[2] + ' (' + sm[1] + ')' : d, g: !!x.greater, mw}; }
+  if (a[1] === 'Ranks to All Skills') return {lbl: 'Tüm Yeteneklere ' + (v ? '+' + v + ' ' : '') + 'Kademe', g: !!(x.greater || a[2]), mw};
+  return {lbl: (/^Ranks to/.test(a[1]) && v ? '+' + v + ' ' : '') + a[1], g: !!(x.greater || a[2]), mw};
+}
+const INF_SLOT = {helm:'helm', chest:'chest-armor', gloves:'gloves', pants:'pants', boots:'boots', amulet:'amulet', ring1:'ring-1', ring2:'ring-2', offhand:'off-hand', focus:'off-hand', shield:'off-hand', totem:'off-hand'};
+function infSlot(s, cls){
+  if (INF_SLOT[s]) return INF_SLOT[s];
+  if (cls === 'Rogue'){ const r = {weapon:'ranged-weapon', mainhand:'dual-wield-weapon-1', offhandWeapon:'dual-wield-weapon-2'}[s]; if (r) return r; }
+  if (s === 'mainhand') return 'weapon';
+  if (s === 'offhandWeapon') return 'off-hand';
+  return String(s || '').replace(/([a-z])([A-Z0-9])/g, '$1-$2').toLowerCase();
+}
+function infVariant(M, v, cls, facts){
+  const gear = [], tal = [], gems = [];
+  (v.gear || []).forEach(g => {
+    if (!g || !g.itemId) return;
+    const base = infItem(M, g.itemId), aspName = infAspect(M, g.aspectId);
+    let type, name, icon;
+    if (/unique/i.test(g.itemId) || g.kind === 'mythic' || g.kind === 'unique'){
+      name = base; const dr = dropOf(name); type = (dr && dr.mythic) || g.kind === 'mythic' ? 'mythic' : 'unique';
+      icon = MOBA_ICON + 'uniqueitems/' + kebab(name) + '.webp?v1';
+    } else {
+      name = aspName || base; type = aspName ? 'aspect' : 'unique';
+      icon = MOBA_ICON + 'aspects/' + kebab(name) + '.webp?v1';
+    }
+    const mwId = g.masterworkFinalAffixId;
+    const aff = (g.affixes || []).filter(Boolean);
+    const lab = list => list.map(x => infStat(M, x, mwId)).filter(Boolean);
+    const sockets = (g.sockets || []).filter(Boolean).map(s => { const nm = infItem(M, s), c = /gem-([a-z]+)/.exec(s); if (nm && gems.indexOf(nm) < 0) gems.push(nm); return {name: nm, icon: c ? MOBA_ICON + 'gems/' + c[1] + '.webp?v1' : ''}; });
+    const notes = [];
+    if (g.masterworkLevel) notes.push('Usta işleme seviyesi: ' + g.masterworkLevel);
+    gear.push({slot: infSlot(g.slot, cls), name, type, icon,
+      stats: lab(aff.filter(x => !x.tempered)), temper: lab(aff.filter(x => x.tempered)), implicit: [],
+      transfig: (g.transfigurationAspectIds || []).map(id => infAspect(M, id)).filter(Boolean).map(n => ({lbl: n, g: false})),
+      horadric: g.horadricAffix ? [infStat(M, g.horadricAffix)].filter(Boolean) : [],
+      extra: [], sockets, note: notes.join(' · ')});
+  });
+  const t = v.talisman || {};
+  if (t.seal) tal.push({slot: 'season-12-seal', name: infItem(M, t.seal), type: 'seal', icon: MOBA_ICON + 'seals/' + kebab(infItem(M, t.seal)) + '.webp?v1',
+    stats: [], temper: [], implicit: [], transfig: [], horadric: [], sockets: [], note: '',
+    extra: (t.sealAffixes || []).filter(Boolean).map(id => infStat(M, {affixId: id})).filter(Boolean)});
+  (t.charms || []).forEach((c, i) => {
+    if (!c) return;
+    const nm = infItem(M, c);
+    tal.push({slot: 'season-12-charm-' + (i + 1), name: nm, type: 'charm', icon: MOBA_ICON + 'charms/' + kebab(nm) + '.webp?v1',
+      stats: [], temper: [], implicit: [], transfig: [], horadric: [], sockets: [], note: (t.charmMythic || [])[i] ? 'Mitik tılsım' : '',
+      extra: ((t.charmAffixes || [])[i] || []).map((id, j) => id ? infStat(M, {affixId: id, value: (((t.charmAffixValues || [])[i]) || [])[j], greater: (((t.charmAffixGreater || [])[i]) || [])[j]}) : null).filter(Boolean)});
+  });
+  // Yetenek ağacı ve mükemmeliyet: Maxroll ile aynı oyun kodlarını kullandığı için Maxroll dönüştürücüsünden geçir
+  const T = M.trees[cls] || {}, data = [];
+  Object.keys((v.skills || {}).skills || {}).forEach(k => { const id = k.split('-').pop(), n = Math.min(5, +v.skills.skills[k] || 1); for (let i = 0; i < n; i++) data.push(+id); });
+  const unlocks = Object.keys(T).map(id => M.rewards[T[id][0]]).filter(r => r && r[0] === 'u').map(r => r[1]);
+  const bar = (v.skillIcons || []).map(s => { const z = String(s).replace(/_/g, '').toLowerCase(); return unlocks.find(p => p.split('_').slice(1).join('').toLowerCase() === z) || ('?' + s); });
+  const P = v.paragon || {}, act = P.activeNodes || [], slots = P.slots || [];
+  const bkey = s => { const k = String(s || '').replace(/^paragon-board::/, ''); return infLidx(M, 'boards')[k] || (typeof PBOARDS_RAW !== 'undefined' && Object.keys(PBOARDS_RAW).find(x => x.toLowerCase().replace(/_/g, '-') === k)) || k.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('_'); };
+  const order = [];
+  const addB = s => { const k = String(s || '').split('::').slice(0, 2).join('::'); if (k && order.indexOf(k) < 0) order.push(k); };
+  act.forEach(a => { if (/-0+::\d+$/.test(a) || /-00?$/.test(String(a).split('::')[1] || '')) addB(a); });
+  if (!order.length && slots[0]) addB(slots[0].parentGateId);
+  slots.forEach(s => addB(s.boardId));
+  act.forEach(addB);
+  const rotOf = {}; slots.forEach(s => { rotOf[s.boardId] = s.rotation || 0; });
+  const glyphOn = {}; Object.keys(P.glyphs || {}).forEach(n => { glyphOn[n.split('::').slice(0, 2).join('::')] = String(P.glyphs[n]).replace(/^glyph::/, ''); });
+  const boards = order.map(bid => {
+    const nodes = {}; act.forEach(a => { const p = a.split('::'); if (p.slice(0, 2).join('::') === bid) nodes[p[2]] = 1; });
+    const gk = glyphOn[bid];
+    return {id: bkey(bid), rotation: rotOf[bid] || 0, nodes, glyph: gk ? (infLidx(M, 'glyphs')[gk] || gk) : ''};
+  });
+  const prof = {name: v.name, items: {}, skillTree: {steps: [{name: v.name, data}]}, skillBar: bar,
+    specialization: v.mechanic && v.mechanic.specId ? String(v.mechanic.specId).replace(/\.pow$/, '') : '', paragon: {steps: [{data: {boards}}]}};
+  const x = mxVariant(M, {items: {}}, prof, cls);
+  x.skills.forEach((s, i) => { if (/^\?/.test(s.slug)){ const raw = s.slug.slice(1); s.name = H(raw.replace(/_/g, '-')); s.icon = MOBA_ICON + 'skills/' + kebab(s.name) + '.webp?v1'; } });
+  // Panoların yerleri: InfinityBuilds hangi kapıdan bağlandığını söylüyor, birleşik görünüm için kesin konum hesapla
+  const at = {}; if (order[0]) at[order[0]] = [0, 0];
+  for (let pass = 0; pass < 6; pass++) slots.forEach(s => {
+    if (at[s.boardId] || !s.parentGateId) return;
+    const p = s.parentGateId.split('::'), pb = p.slice(0, 2).join('::'), k = +p[2];
+    if (!at[pb] || isNaN(k)) return;
+    const pt = [k % 21, Math.floor(k / 21)]; // kapı numaraları ekranda görünen (döndürülmüş) konuma göre
+    const g = GATES4.find(q => q[0] === pt[0] && q[1] === pt[1]); if (g) at[s.boardId] = [at[pb][0] + g[2], at[pb][1] + g[3]];
+  });
+  x.paragon.boards.forEach((b, i) => { if (at[order[i]]) b.at = at[order[i]]; });
+  x.gear = gear; x.tal = tal; x.gems = gems.concat((v.paperdollRunes || []).filter(Boolean).map(r => infItem(M, r))).filter((n, i, a) => a.indexOf(n) === i);
+  x.id = v.id; x.title = v.name || 'Tür'; x.src = 'infinitybuilds';
+  const m = v.mercenary;
+  const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
+  x.merc = m && m.hired ? {primary: cap(m.hired), reinf: m.reinforcement ? cap(m.reinforcement) : '', skills: [], rskill: m.reinforcementSkill || ''} : null;
+  const f = facts && facts[v.id];
+  if (f && f.videoUrl) x.desc = 'Video: ' + f.videoUrl;
+  return x;
+}
+function infinityBuild(html, M, url){
+  const t = infFlight(html);
+  const o = infBuildObj(t);
+  if (!o) return null;
+  const cls = CLASSES.find(c => c.toLowerCase() === String(o.classId || '').toLowerCase()) || '';
+  let facts = null; const fi = t.indexOf('"facts":{"v-');
+  if (fi >= 0){ try { facts = JSON.parse(grabJson(t, fi + 8)); } catch(e){} }
+  let art = {};
+  (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []).forEach(s => {
+    try { const j = JSON.parse(s.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '')); if (j['@type'] === 'Article') art = j; } catch(e){}
+  });
+  const variants = (o.variants || []).map(v => infVariant(M, v, cls, facts));
+  const hv = (t.match(/"htmlVariantId":"([^"]+)"/) || [])[1];
+  const guide = [];
+  if (art.description) guide.push({title: 'Açıklama', text: art.description});
+  const vids = []; (o.variants || []).forEach(v => { const f = facts && facts[v.id]; if (f && f.videoUrl && vids.indexOf(f.videoUrl) < 0) vids.push(f.videoUrl); });
+  if (vids.length) guide.push({title: 'Video', text: vids.join('\n')});
+  return {fmt: 2, name: o.title || 'InfinityBuilds Build', cls, source: 'InfinityBuilds',
+    url: url || ('https://infinitybuilds.gg/en/builds/' + (o.shareSlug || o.id)),
+    author: (art.author && art.author.name) || '', updated: art.dateModified || '',
+    tags: o.season ? ['Season ' + o.season] : [], variants, active: Math.max(0, (o.variants || []).findIndex(v => v.id === hv)),
+    notes: '', guide};
+}
+function handleInfinity(html, url, msg){
+  if (msg) msg.innerHTML = 'InfinityBuilds sayfası alındı, isimler çözülüyor...';
+  return loadMxMap().then(M => {
+    const b = infinityBuild(html, M, url);
+    if (!b || !b.variants.length) throw new Error('Sayfada build verisi bulunamadı');
+    addBuild(b); toast('InfinityBuilds verisi alındı: ' + b.variants.length + ' tür');
+  }).catch(e => { if (msg) msg.innerHTML = '<b style="color:var(--red2)">InfinityBuilds verisi işlenemedi: ' + esc(e.message) + '</b><br>Sayfayı Ctrl+S ile "Yalnızca HTML" kaydedip aşağıdan dosya olarak yükleyebilirsin.'; });
+}
+
 /* ================= Metin ayrıştırıcı (diğer siteler) ================= */
 function detectSource(url, text){
   const hay = (url || '') + ' ' + (text || '').slice(0, 3000);
@@ -945,9 +1134,13 @@ function handleMaxroll(html, url, msg){
     });
 }
 function handleHtml(html, url, msg){
-  if (/maxroll\.gg/i.test(url || '') && msg){ handleMaxroll(html, url, msg); return; }
-  if (msg && !/mobalytics\.gg/i.test(url || '')){
-    msg.innerHTML = '<b style="color:var(--gold2)">Şu an sadece Mobalytics ve Maxroll linkleri destekleniyor.</b>';
+  const head = html.slice(0, 60000);
+  const isInf = /infinitybuilds\.gg/i.test(url || '') || (!url && /infinitybuilds/i.test(head) && html.indexOf('__next_f') >= 0);
+  if (isInf){ handleInfinity(html, url, msg); return; }
+  if ((/maxroll\.gg/i.test(url || '') || (!url && /maxroll\.gg/i.test(head) && html.indexOf('__PRELOADED_STATE__') < 0)) && msg){ handleMaxroll(html, url, msg); return; }
+  const isMoba = /mobalytics\.gg/i.test(url || '') || (!url && html.indexOf('__PRELOADED_STATE__') >= 0);
+  if (msg && !isMoba){
+    msg.innerHTML = '<b style="color:var(--gold2)">Şu an Mobalytics, Maxroll ve InfinityBuilds linkleri destekleniyor.</b>';
     return;
   }
   const b = buildFromHtml(html, url);
@@ -1095,7 +1288,7 @@ function render(){
 
 /* ================= Liste ================= */
 function renderList(){
-  if (!state.builds.length) return '<div class="card empty"><h2>Henüz build yok</h2><p>"Build Ekle" ile bir Mobalytics linki yapıştır.</p></div>';
+  if (!state.builds.length) return '<div class="card empty"><h2>Henüz build yok</h2><p>"Build Ekle" ile bir Mobalytics, Maxroll ya da InfinityBuilds linki yapıştır.</p></div>';
   const cnt = {}; state.builds.forEach(b => { cnt[b.cls || ''] = (cnt[b.cls || ''] || 0) + 1; });
   let h = '<div class="cbar"><button class="cbtn' + (!state.fCls ? ' on' : '') + '" onclick="setF(\'fCls\',\'\')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Tümü</span><span class="cn">' + state.builds.length + '</span></button>';
   CLASSES.forEach(c => { h += '<button class="cbtn' + (state.fCls === c ? ' on' : '') + '" style="--c:' + ccol(c) + '" onclick="setF(\'fCls\',\'' + c + '\')">' + ico(c) + '<span>' + esc(clsName(c)) + '</span><span class="cn">' + (cnt[c] || 0) + '</span></button>'; });
@@ -1347,6 +1540,8 @@ function gateReached(p, g){
 function boardPositions(bs){
   // Mobalytics koordinatlarında x ve y yer değiştirmiş (kapı bağlantılarıyla doğrulandı)
   if (bs.length && bs.every(p => typeof p.x === 'number' && typeof p.y === 'number')) return bs.map(p => [p.y, p.x]);
+  // InfinityBuilds: bağlantı kapılarından hesaplanmış kesin konum
+  if (bs.length && bs.every(p => Array.isArray(p.at))) return bs.map(p => p.at);
   // Konum yoksa: iki tarafın yolu da ortak kapıya ulaşacak şekilde panoları açgözlü yerleştir
   const n = bs.length, pos = new Array(n).fill(null), taken = {};
   const opp = g => GATES4.find(x => x[2] === -g[2] && x[3] === -g[3]);
@@ -1531,7 +1726,7 @@ function itemSheet(b, kind, i){
   h += statRows(g.transfig, 'Dönüşüm');
   h += statRows(g.horadric, 'Horadrim');
   if (g.note) h += '<div class="sh-sec"><h4>Build sahibinin notu</h4><div class="desc">' + esc(g.note) + '</div></div>';
-  h += '<div class="sh-sec"><h4>' + (g.type === 'aspect' ? 'Nereden alınır' : 'Nereden düşer') + '</h4>' + dropHtml(g.name) + '</div>';
+  h += '<div class="sh-sec"><h4>' + (g.type === 'aspect' ? 'Nereden alınır' : 'Nereden düşer') + '</h4>' + dropHtml(g.name, g.type) + '</div>';
   openSheet(h, typeClass(g.type));
 }
 function openItem(kind, i){ const b = curBuild(); if (b) itemSheet(b, kind, i); }
@@ -1636,7 +1831,7 @@ function boardLayout(p, cls){
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
