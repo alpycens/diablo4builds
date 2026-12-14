@@ -48,6 +48,7 @@
 :root[data-theme=light] .del{background:#fff3f1;color:#a3201b;border-color:#e2b6b0}
 :root[data-theme=light] .selbar{background:#fff3f1}
 :root[data-theme=light] .doll{opacity:.8}
+.pcomb{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#070505;max-height:80vh}
 .thbtn{width:36px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .thbtn .ico{width:18px;height:18px}
 *{box-sizing:border-box}
@@ -302,7 +303,7 @@ td.click{cursor:pointer}
   <div class="row" style="justify-content:space-between"><h2 id="mAddTitle">Build Ekle</h2><button class="btn sm" onclick="closeM('mAdd')">Kapat</button></div>
   <div id="srcBox">
     <label>Build linki</label>
-    <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="https://mobalytics.gg/diablo-4/builds/..."><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="fUrl" placeholder="Mobalytics ya da Maxroll build linki"><button class="btn pri" onclick="fetchUrl()">Çek</button></div>
     <div class="mut" id="fetchMsg" style="margin-top:4px"></div>
     <label>veya kaydedilmiş sayfa (Ctrl+S ile .html)</label>
     <input type="file" accept=".html,.htm" onchange="importHtmlFile(event)">
@@ -349,11 +350,6 @@ td.click{cursor:pointer}
   <input id="sWorker" placeholder="Boş bırak: varsayılan sunucu kullanılır">
   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="saveSettings()">Kaydet</button></div>
   <hr style="border-color:var(--line);margin:14px 0">
-  <label>d4builds için yer imi düğmesi</label>
-  <div class="mut" style="margin-bottom:8px">d4builds build verisini sayfa açılınca yüklediği için link ile çekilemiyor. Aşağıdaki düğmeyi Chrome'un yer imleri çubuğuna <b>sürükle bırak</b>. Sonra d4builds'te bir build açıkken o yer imine tıkla, açılan kutuda "Arşive gönder"e bas.</div>
-  <a class="btn gold" id="bmLink" href="#" onclick="if(!event.ctrlKey){toast('Tıklama değil: yer imleri çubuğuna sürükle');return false}">D4 Arşive Gönder</a>
-  <div class="mut" style="margin-top:6px">Yer imleri çubuğu görünmüyorsa Ctrl+Shift+B.</div>
-  <hr style="border-color:var(--line);margin:14px 0">
   <label>Yedek / paylaşım</label>
   <div class="mut" style="margin-bottom:6px">Buildler sadece bu cihazda saklanır. Arkadaşına göndermek için JSON indir, o da yüklesin.</div>
   <div class="row">
@@ -389,7 +385,7 @@ const RIGHT_SLOTS = ['amulet','ring-1','ring-2'];
 const SLOTS = ['Helm','Chest Armor','Gloves','Pants','Boots','Amulet','Ring 1','Ring 2','Ring','Weapon','Offhand','Off-Hand','Focus','Shield','Totem','Two-Handed Weapon','Two-Handed Slashing Weapon','Two-Handed Bludgeoning Weapon','Bludgeoning Weapon','Slashing Weapon','Dual-Wield Weapon 1','Dual-Wield Weapon 2','Ranged Weapon','Main Hand','Polearm','Quarterstaff','Glaive','Flail','Charm','Unique Charm','Talisman','Seal'];
 const SOURCES = [
   {re:/mobalytics\.gg/i, name:'Mobalytics'}, {re:/maxroll\.gg/i, name:'Maxroll'},
-  {re:/d4builds\.gg/i, name:'D4Builds'}, {re:/icy-veins\.com/i, name:'Icy Veins'}, {re:/d2core\.com/i, name:'D2Core'}
+  {re:/icy-veins\.com/i, name:'Icy Veins'}, {re:/d2core\.com/i, name:'D2Core'}
 ];
 const SMALL = {of:1,the:1,to:1,and:1,in:1,a:1,on:1,for:1,at:1,from:1,or:1};
 
@@ -928,20 +924,6 @@ function downloadText(name, text){
   a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
-// d4builds verisi sayfa açılınca JavaScript ile yükleniyor; kaynağını bulmak için ilgili JS dosyalarını topla
-function d4buildsInspect(html, url, msg){
-  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
-  const scripts = [];
-  html.replace(/(\/(?:app|webpack-runtime|component---src-pages-builds-build-id-js|component---src-templates-build-planner-js)[a-z0-9~._-]*\.js)/gi, (m, s) => { if (scripts.indexOf(s) < 0) scripts.push(s); return m; });
-  const slug = (url.match(/\/builds\/([^/?#]+)/) || [])[1] || '';
-  const paths = scripts.concat(['/page-data/builds/' + slug + '/page-data.json', '/page-data/app-data.json']);
-  msg.innerHTML = 'd4builds dosyaları toplanıyor (' + paths.length + ')...';
-  Promise.all(paths.map(pth => fetch(w + '/?url=' + encodeURIComponent('https://d4builds.gg' + pth)).then(r => r.text().then(t => ({yol: pth, durum: r.status, kb: Math.round(t.length / 1024), icerik: t.slice(0, 4000000)}))).catch(e => ({yol: pth, hata: e.message}))))
-    .then(files => {
-      downloadText('ornek-d4builds-js.json', JSON.stringify({kaynak: url, tarih: new Date().toISOString(), dosyalar: files}));
-      msg.innerHTML = '<b style="color:var(--gold2)">d4builds okuyucusu henüz hazır değil.</b><br>"ornek-d4builds-js.json" indirildi (' + files.map(f => f.yol.split('/').pop().slice(0, 30) + ': ' + (f.kb != null ? f.kb + ' KB' : 'hata')).join(', ') + '). Bu dosyayı Claude\'a gönder.';
-    });
-}
 function handleMaxroll(html, url, msg){
   const ids = (/\/d4\/planner\/([a-z0-9]+)/i.test(url) ? [url.match(/\/d4\/planner\/([a-z0-9]+)/i)[1]] : maxrollIds(html)).filter(x => /\d/.test(x));
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
@@ -964,7 +946,10 @@ function handleMaxroll(html, url, msg){
 }
 function handleHtml(html, url, msg){
   if (/maxroll\.gg/i.test(url || '') && msg){ handleMaxroll(html, url, msg); return; }
-  if (/d4builds\.gg/i.test(url || '') && msg){ d4buildsInspect(html, url, msg); return; }
+  if (msg && !/mobalytics\.gg/i.test(url || '')){
+    msg.innerHTML = '<b style="color:var(--gold2)">Şu an sadece Mobalytics ve Maxroll linkleri destekleniyor.</b>';
+    return;
+  }
   const b = buildFromHtml(html, url);
   if (b){ addBuild(b); toast('Mobalytics verisi alındı: ' + b.variants.length + ' tür'); return; }
   const kb = Math.round(html.length / 1024);
@@ -981,14 +966,6 @@ function handleHtml(html, url, msg){
   const text = htmlToText(html);
   $('fRaw').value = text;
   fillForm(parseText(text, url), true);
-  // Özel okuyucusu olmayan site: okuyucu yazılabilsin diye inceleme dosyası indir
-  if (msg && url && !/mobalytics\.gg/i.test(url)){
-    const site = (url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] || 'site').replace(/[^a-z0-9.-]/gi, '');
-    const scripts = [];
-    html.replace(/<script[^>]*src="([^"]+)"/gi, (m, s) => { scripts.push(s); return m; });
-    downloadText('ornek-' + site + '.json', JSON.stringify({kaynak: url, tarih: new Date().toISOString(), boyutKB: kb, baslik: title, scriptler: scripts.slice(0, 60), sayfa: html.slice(0, 1500000)}));
-    msg.innerHTML += '<br><b style="color:var(--gold2)">"ornek-' + esc(site) + '.json" indirildi. Bu siteyi tam desteklemem için dosyayı Claude\'a gönder.</b>';
-  }
 }
 function fetchUrl(){
   const url = $('fUrl').value.trim(), msg = $('fetchMsg');
@@ -1007,7 +984,6 @@ function importHtmlFile(e){
 function parseRaw(){
   const raw = $('fRaw').value;
   if (!raw.trim()){ toast('Önce metin yapıştır'); return; }
-  if (/^\s*\{/.test(raw) && importPayload(raw.trim())) return;
   fillForm(parseText(raw, $('fUrl').value.trim()), true);
   toast('Ayrıştırıldı, kontrol et');
 }
@@ -1316,14 +1292,19 @@ function skillTree(v){
 function rotPt(x, y, rot){ let a = x - 1, c = y - 1; for (let r = 0; r < Math.round(rot / 90) % 4; r++){ const t = a; a = 20 - c; c = t; } return [a, c]; }
 function boardSvg(p, size, layout){
   const S = size || 10, W = 21 * S;
+  return '<svg class="psvg" viewBox="0 0 ' + W + ' ' + W + '" xmlns="http://www.w3.org/2000/svg">' + boardInner(p, S, layout, true) + '</svg>';
+}
+function boardInner(p, size, layout, frame){
+  const S = size || 10, W = 21 * S;
   const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
   const pr = new Set((p.prio || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
   const gid = 'g' + Math.random().toString(36).slice(2, 7);
-  let s = '<svg class="psvg" viewBox="0 0 ' + W + ' ' + W + '" xmlns="http://www.w3.org/2000/svg"><defs>' +
+  let s = '<defs>' +
     '<radialGradient id="' + gid + 'b" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2a1c14"/><stop offset="1" stop-color="#070505"/></radialGradient>' +
     '<filter id="' + gid + 'f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + (S * 0.25) + '"/></filter></defs>' +
-    '<rect width="' + W + '" height="' + W + '" rx="' + S + '" fill="url(#' + gid + 'b)" stroke="#6e5430" stroke-width="1.2"/>' +
-    '<rect x="' + S * 0.5 + '" y="' + S * 0.5 + '" width="' + (W - S) + '" height="' + (W - S) + '" rx="' + S * 0.7 + '" fill="none" stroke="#3a2a1c" stroke-width=".8"/>';
+    (frame ? '<rect width="' + W + '" height="' + W + '" rx="' + S + '" fill="url(#' + gid + 'b)" stroke="#6e5430" stroke-width="1.2"/>' +
+    '<rect x="' + S * 0.5 + '" y="' + S * 0.5 + '" width="' + (W - S) + '" height="' + (W - S) + '" rx="' + S * 0.7 + '" fill="none" stroke="#3a2a1c" stroke-width=".8"/>' :
+    '<rect width="' + W + '" height="' + W + '" fill="url(#' + gid + 'b)" stroke="#4a3626" stroke-width="1"/>');
   const L = {};
   if (layout) for (let i = 0; i < 441; i++){ const c = layout[i]; if (c && c !== '.'){ const r = rotPt(i % 21 + 1, Math.floor(i / 21) + 1, p.rot || 0); L[r[0] + ',' + r[1]] = c; } }
   if (layout){
@@ -1353,7 +1334,48 @@ function boardSvg(p, size, layout){
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.75 + '" fill="#ecd49a" opacity=".35" filter="url(#' + gid + 'f)"/>' + dia(x, y, S * 0.5, '#e9c46a', '#fff3cf'); });
   if (!layout) [[10,0],[0,10],[20,10],[10,20]].forEach(g => { const cx = g[0] * S + S / 2, cy = g[1] * S + S / 2;
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.42 + '" fill="#120c09" stroke="#b8893f" stroke-width="' + S * 0.1 + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + S * 0.15 + '" fill="#b8893f"/>'; });
-  return s + '</svg>';
+  return s;
+}
+// Birleşik görünüm: panoları kapılarından birbirine bağlı tek harita olarak çiz
+function boardPositions(bs){
+  if (bs.length && bs.every(p => typeof p.x === 'number' && typeof p.y === 'number')) return bs.map(p => [p.x, -p.y]);
+  const G = [[10,0,0,-1],[0,10,-1,0],[20,10,1,0],[10,20,0,1]];
+  const pos = [], taken = {};
+  const reach = (p, g) => { const sel = new Set((p.nodes || []).map(n => rotPt(n[0], n[1], p.rot || 0).join(',')));
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (sel.has((g[0] + dx) + ',' + (g[1] + dy))) return true; return false; };
+  const entry = p => { const e = rotPt(11, 21, p.rot || 0); return G.find(g => g[0] === e[0] && g[1] === e[1]) || G[3]; };
+  bs.forEach((p, i) => {
+    if (!i){ pos.push([0, 0]); taken['0,0'] = 1; return; }
+    const en = entry(p); let best = null, exact = false;
+    for (let j = i - 1; j >= 0 && !exact; j--){
+      for (const g of G){
+        const c = [pos[j][0] + g[2], pos[j][1] + g[3]];
+        if (taken[c.join(',')] || !reach(bs[j], g)) continue;
+        if (en[2] === -g[2] && en[3] === -g[3]){ best = c; exact = true; break; }
+        if (!best) best = c;
+      }
+    }
+    if (!best){ let x = pos[i - 1][0] + 1; while (taken[x + ',' + pos[i - 1][1]]) x++; best = [x, pos[i - 1][1]]; }
+    pos.push(best); taken[best.join(',')] = 1;
+  });
+  return pos;
+}
+function paragonCombined(b, v){
+  const bs = v.paragon.boards.filter(p => p.nodes && p.nodes.length);
+  if (!bs.length) return '<div class="mut">Birleşik görünüm için seçili düğüm verisi yok.</div>';
+  const S = 10, B = 21 * S, pos = boardPositions(bs);
+  const minX = Math.min.apply(null, pos.map(q => q[0])), minY = Math.min.apply(null, pos.map(q => q[1]));
+  const cols = Math.max.apply(null, pos.map(q => q[0])) - minX + 1, rows = Math.max.apply(null, pos.map(q => q[1])) - minY + 1;
+  let s = '';
+  bs.forEach((p, k) => {
+    const i = v.paragon.boards.indexOf(p), ox = (pos[k][0] - minX) * B, oy = (pos[k][1] - minY) * B;
+    s += '<g transform="translate(' + ox + ',' + oy + ')" style="cursor:pointer" onclick="openBoard(' + i + ')">' + boardInner(p, S, boardLayout(p, b.cls), false) +
+      '<text x="' + (B / 2) + '" y="' + (S * 1.9) + '" text-anchor="middle" fill="#ecd49a" font-family="Cinzel,serif" font-size="' + S * 1.1 + '" style="paint-order:stroke" stroke="#000" stroke-width="3">' + (i + 1) + '. ' + esc(tr(p.name)) + (p.glyph ? ' - ' + esc(tr(p.glyph)) : '') + '</text></g>';
+  });
+  const z = state.pzoom || 1;
+  return '<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn sm" onclick="state.pzoom=Math.max(.5,(state.pzoom||1)-.25);render()">-</button><span class="mut">' + Math.round(z * 100) + '%</span><button class="btn sm" onclick="state.pzoom=Math.min(3,(state.pzoom||1)+.25);render()">+</button></div>' +
+    '<div class="pcomb"><svg viewBox="0 0 ' + cols * B + ' ' + rows * B + '" style="width:' + Math.round(z * 100) + '%;min-width:' + Math.round(cols * 160 * z) + 'px;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#070505"/>' + s + '</svg></div>' +
+    (bs.every(p => typeof p.x === 'number') ? '' : '<div class="mut" style="margin-top:6px">Bu kaynak panoların yerini vermiyor; yerleşim seçili yolun kapılarından hesaplandı.</div>');
 }
 function paragonMap(v){
   const bs = v.paragon.boards.filter(p => typeof p.x === 'number');
@@ -1370,7 +1392,10 @@ function paragonMap(v){
   return '<div class="pmap">' + s + '</svg></div>';
 }
 function tabParagon(b, v){
-  let h = paragonMap(v);
+  const mode = state.pview || 'ayri';
+  let h = '<div class="row" style="margin-bottom:10px"><button class="chip' + (mode === 'ayri' ? ' on' : '') + '" onclick="state.pview=\'ayri\';render()">Ayrı panolar</button><button class="chip' + (mode === 'birlesik' ? ' on' : '') + '" onclick="state.pview=\'birlesik\';render()">Birleşik görünüm</button></div>';
+  if (mode === 'birlesik') return h + paragonCombined(b, v);
+  h += paragonMap(v);
   h += '<div class="pboards">' + v.paragon.boards.map((p, i) =>
     '<div class="pcard" onclick="openBoard(' + i + ')"><div class="ph"><span class="pn">' + (i + 1) + '. ' + esc(tr(p.name)) + '</span>' + (p.glyphLevel ? '<span class="lvl">' + esc(p.glyphLevel) + '</span>' : '') + '</div>' +
     '<div class="pg">Oyma: ' + esc(p.glyph ? tr(p.glyph) : '-') + '</div>' +
@@ -1425,7 +1450,15 @@ function aiTranslate(b, key, text){
   if (b.trCache[key]) return Promise.resolve(b.trCache[key]);
   const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
   return fetch(w + '/ceviri', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: text.slice(0, 24000), glossary: glossary(b)})})
-    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.text) throw new Error(j.error || ('HTTP ' + r.status)); return j.text; }))
+    .then(r => r.json().catch(() => ({})).then(j => {
+      if (r.ok && j.text) return j.text;
+      let m = j.error || ('HTTP ' + r.status);
+      if (r.status === 400 && !j.error) m = 'Worker eski sürüm: Cloudflare\'da worker.js\'in son halini yapıştırıp Deploy et.';
+      else if (r.status === 501) m = 'Worker\'da API anahtarı yok: Settings > Variables and Secrets altına ANTHROPIC_API_KEY (Secret) ekle.';
+      else if (r.status === 403) m = 'Worker isteği reddetti (kaynak izni): ' + m;
+      else if (r.status === 502) m = 'Claude API hatası: ' + m;
+      throw new Error(m);
+    }))
     .then(t => { b.trCache[key] = t; persist(); return t; });
 }
 function trGuide(btn){
@@ -1436,7 +1469,12 @@ function trGuide(btn){
   (b.guide || []).forEach((n, i) => parts.push(['g:' + i, (n.title ? '## ' + n.title + '\n' : '') + n.text]));
   parts.reduce((pr, x) => pr.then(() => aiTranslate(b, x[0], x[1])), Promise.resolve())
     .then(() => { toast('Çeviri tamam'); render(); })
-    .catch(e => { btn.disabled = false; btn.textContent = 'Türkçeye çevir'; toast('Çeviri olmadı: ' + e.message); });
+    .catch(e => {
+      btn.disabled = false; btn.textContent = 'Türkçeye çevir';
+      let box = btn.parentNode.querySelector('.trerr');
+      if (!box){ box = document.createElement('div'); box.className = 'trerr'; box.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px solid var(--red2);border-radius:8px;color:var(--red2);font-size:13px'; btn.after(box); }
+      box.textContent = 'Çeviri olmadı: ' + (e.message === 'Failed to fetch' ? 'Worker\'a ulaşılamadı (ağ engeli ya da Worker kapalı).' : e.message);
+    });
 }
 function cached(b, key, fallback){ return (b.trCache && b.trCache[key]) || fallback; }
 function trButton(b){
@@ -1564,59 +1602,16 @@ function boardLayout(p, cls){
   const k = Object.keys(PBOARDS).find(k => k.indexOf('Paragon_' + pre + '_') === 0 && kebab(PBOARDS[k].n) === want);
   return k ? PBOARDS[k].l : null;
 }
-const BOOKMARKLET = "javascript:(async()=%3E%7Bconst%20e=e=%3Enew%20Promise(t=%3EsetTimeout(t,e)),t=(e,t)=%3EArray.from((t%7C%7Cdocument).querySelectorAll(e)),r=e=%3E(e%26%26(e.innerText%7C%7Ce.textContent)%7C%7C%22%22).replace(%2F%5Cs%2B%2Fg,%22%20%22).trim(),a=document.createElement(%22div%22);a.style.cssText=%22position:fixed;z-index:2147483647;right:16px;bottom:16px;width:340px;background:%2315110f;color:%23ebe3d5;border:1px%20solid%20%23c9a45c;border-radius:12px;padding:14px;font:14px%2F1.45%20system-ui,sans-serif;box-shadow:0%2010px%2040px%20rgba(0,0,0,.7)%22,a.innerHTML='%3Cb%20style=%22color:%23ecd49a%22%3ED4%20Build%20Ar%C5%9Fivi%3C%2Fb%3E%3Cdiv%20id=%22d4a-s%22%20style=%22margin-top:6px%22%3EOkunuyor...%3C%2Fdiv%3E',document.body.appendChild(a);const%20i=e=%3E%7Ba.querySelector(%22%23d4a-s%22).textContent=e%7D;if(!%2Fd4builds%5C.gg%5C%2Fbuilds%5C%2F%2F.test(location.href))return%20void%20i(%22Bu%20d%C3%BC%C4%9Fme%20d4builds.gg%20build%20sayfas%C4%B1nda%20%C3%A7al%C4%B1%C5%9F%C4%B1r.%22);for(let%20r=0;r%3C40%26%26!t(%22.builder__gear__name%22).length;r%2B%2B)await%20e(250);const%20l=()=%3Et(%22.builder__navigation__link%22),n=async%20t=%3E%7Bconst%20r=l()%5Bt%5D;r%26%26(r.click(),await%20e(1300))%7D,o=()=%3E%7Bconst%20e=t(%22.builder__gear__item%22).map(e=%3E%7Bconst%20t=e.querySelector(%22.builder__gear__name%22),a=e.querySelector(%22img%22);return%7Bcls:e.className,name:t%3Ft.innerHTML.replace(%2F%3C%5B%5E%3E%5D%2B%3E%2Fg,%22%22).trim():%22%22,label:r(e).slice(0,120),icon:a%3Fa.src:%22%22%7D%7D).filter(e=%3Ee.name),a=t(%22.builder__stats__group%22).map(e=%3E(%7Bcls:e.className,title:r(e.querySelector('%5Bclass*=%22title%22%5D,h3,h4')).slice(0,80),stats:t(%22.builder__stat%22,e).map(e=%3E%7Bconst%20t=e.outerHTML,a=e.querySelector(%22.filled%22);return%7Bt:r(a%7C%7Ce),g:t.indexOf(%22greater__affix__button--filled%22)%3E=0,imp:%2Fimplicit%2F.test(t),tmp:%2Ftempering%2F.test(t)%7D%7D).filter(e=%3Ee.t)%7D)),i=t(%22.builder__gem__slot%22).map(e=%3E(%7Bt:r(e),icon:(e.querySelector(%22img%22)%7C%7C%7B%7D).src%7C%7C%22%22%7D)).filter(e=%3Ee.t),l=t(%22.builder__skill%22).map(e=%3E%7Bconst%20t=e.querySelector(%22img%22);return%7Bname:t%26%26(t.alt%7C%7Ct.title)%7C%7Ce.getAttribute(%22title%22)%7C%7Cr(e),icon:t%3Ft.src:%22%22%7D%7D).filter(e=%3Ee.name%7C%7Ce.icon);return%7Bitems:e,groups:a,gems:i,skills:l%7D%7D,c=()=%3Et('%5Bclass*=%22skill__tree%22%5D%20%5Bclass*=%22node%22%5D,%20%5Bclass*=%22skilltree%22%5D%20%5Bclass*=%22node%22%5D').map(e=%3E(%7Bcls:e.className,t:r(e).slice(0,60),title:e.getAttribute(%22title%22)%7C%7C%22%22,alt:(e.querySelector(%22img%22)%7C%7C%7B%7D).alt%7C%7C%22%22%7D)).filter(e=%3Ee.t%7C%7Ce.title%7C%7Ce.alt).slice(0,400),s=()=%3Et(%22.paragon__board%22).map(e=%3E%7Bconst%20a=e.querySelector(%22.paragon__board__name%22),i=e.querySelector(%22.paragon__board__name__glyph%22),l=%2Frotate%5C((-%3F%5Cd%2B)deg%5C)%2F.exec(e.getAttribute(%22style%22)%7C%7C%22%22),n=t(%22.paragon__board__tile%22,e).filter(e=%3E%2F%5Cbactive%5Cb%2F.test(e.className)).map(e=%3E%7Bconst%20t=e.className.split(%2F%5Cs%2B%2F);return%5BparseInt((t%5B2%5D%7C%7C%22%22).replace(%2F%5CD%2Fg,%22%22),10),parseInt((t%5B1%5D%7C%7C%22%22).replace(%2F%5CD%2Fg,%22%22),10)%5D%7D).filter(e=%3Ee%5B0%5D%26%26e%5B1%5D),o=r(i).replace(%2F%5B()%5D%2Fg,%22%22).trim();let%20c=((a%3Fa.innerText:%22%22)%7C%7C%22%22).split(%2F%5Cn%2F).map(e=%3Ee.trim()).filter(e=%3Ee.length%3E1)%5B0%5D%7C%7C%22%22;return%20o%26%26(c=c.replace(%22(%22%2Bo%2B%22)%22,%22%22).replace(o,%22%22)),c=c.replace(%2F%5Cs*%5C(%5B%5E)%5D*%5C)%5Cs*%24%2F,%22%22).trim(),%7Bname:c,glyph:o,rot:l%3F(%2Bl%5B1%5D%25360%2B360)%25360:0,tiles:n%7D%7D),d=document.getElementById(%22renameBuild%22),u=%7Bsrc:%22d4builds%22,v:1,url:location.href.replace(%2F%5B%3F%23%5D.*%24%2F,%22%22),name:d%26%26d.value%7C%7Cr(document.querySelector(%22.builder__header__description%22))%7C%7Cdocument.title.replace(%2F%20-%20Diablo%204.*%24%2F,%22%22),cls:r(document.querySelector(%22.builder__header__class%22)),updated:r(document.querySelector(%22.builder__last__updated%22)),notes:r(document.querySelector(%22.builder__notes__display%22)).slice(0,6e3),variants:%5B%5D%7D,p=document.querySelector(%22.item__arrow__icon--variant%22);let%20_=%5B%5D;p%26%26(p.click(),await%20e(500),_=t(%22.dropdown__option%22).map(r),p.click(),await%20e(300)),_.length%7C%7C(_=%5B%22%22%5D);for(let%20r=0;r%3C_.length;r%2B%2B)%7Bif(i(%22Okunuyor:%20%22%2B(_%5Br%5D%7C%7C%22build%22)%2B%22%20(%22%2B(r%2B1)%2B%22%2F%22%2B_.length%2B%22)%22),p%26%26_.length%3E1)%7Bp.click(),await%20e(500);const%20a=t(%22.dropdown__option%22)%5Br%5D;a%26%26(a.click(),await%20e(1500))%7Dawait%20n(0);const%20a=o();let%20d=%5B%5D;l().length%3E1%26%26(await%20n(1),d=c());let%20m=%5B%5D;l().length%3E2%26%26(await%20n(2),m=s()),u.variants.push(Object.assign(%7Btitle:_%5Br%5D%7C%7C%22Build%22,tree:d,paragon:m%7D,a))%7Dawait%20n(0);const%20m=JSON.stringify(u);i(u.variants.length%2B%22%20t%C3%BCr%20okundu.%22);const%20g=document.createElement(%22button%22);g.textContent=%22Ar%C5%9Five%20g%C3%B6nder%22,g.style.cssText=%22margin-top:10px;width:100%25;padding:10px;border-radius:8px;border:1px%20solid%20%23ecd49a;background:linear-gradient(%23d6b26a,%238a6a2e);color:%231a1208;font-weight:600;cursor:pointer%22,g.onclick=()=%3E%7Bwindow.open(%22https:%2F%2Falpycens.github.io%2Fdiablo4builds%2F%23ice-aktar=%22%2BencodeURIComponent(m),%22_blank%22)%7D;const%20b=document.createElement(%22button%22);b.textContent=%22Veriyi%20kopyala%20(yedek%20yol)%22,b.style.cssText=%22margin-top:6px;width:100%25;padding:7px;border-radius:8px;border:1px%20solid%20%233a2c22;background:%231d1714;color:%23ebe3d5;cursor:pointer%22,b.onclick=()=%3E%7Bnavigator.clipboard.writeText(m).then(()=%3E%7Bb.textContent=%22Kopyaland%C4%B1%22%7D)%7D;const%20y=document.createElement(%22button%22);y.textContent=%22Kapat%22,y.style.cssText=%22margin-top:6px;width:100%25;padding:6px;border:0;background:none;color:%239c9082;cursor:pointer%22,y.onclick=()=%3Ea.remove(),a.append(g,b,y)%7D)();";
-function d4bClass(s){ const t = String(s || ''); return CLASSES.find(c => new RegExp('\\b' + c + '\\b', 'i').test(t)) || ''; }
-const D4B_SLOTS = {'Helm':'helm','ChestArmor':'chest-armor','Gloves':'gloves','Pants':'pants','Boots':'boots','Amulet':'amulet','Ring1':'ring-1','Ring2':'ring-2','Weapon':'weapon','BludgeoningWeapon':'bludgeoning-weapon','SlashingWeapon':'slashing-weapon','Dual-WieldWeapon1':'dual-wield-weapon-1','Dual-WieldWeapon2':'dual-wield-weapon-2','RangedWeapon':'ranged-weapon','Offhand':'off-hand','Focus':'off-hand','Shield':'off-hand','Totem':'off-hand'};
-function d4bSlot(cls){ const toks = String(cls || '').split(/\s+/); for (const t of toks){ if (D4B_SLOTS[t]) return D4B_SLOTS[t]; } return null; }
-// d4builds yer imi düğmesinden gelen veri -> ortak build yapısı
-function d4buildsBuild(o){
-  const cls = d4bClass(o.cls) || d4bClass(o.name);
-  const variants = (o.variants || []).map((v, vi) => {
-    const groups = (v.groups || []).map(g => ({slot: d4bSlot(g.cls), stats: g.stats || []}));
-    const used = {};
-    const gear = (v.items || []).map((it, i) => {
-      let slot = d4bSlot(it.cls);
-      if (!slot && groups[i] && groups[i].slot && !used[groups[i].slot]) slot = groups[i].slot;
-      if (!slot) slot = 'slot-' + (i + 1);
-      used[slot] = 1;
-      const name = it.name;
-      const asp = /aspect/i.test(name), dr = !asp && dropOf(name);
-      const type = asp ? 'aspect' : (dr && dr.mythic ? 'mythic' : 'unique');
-      const g = groups.find(x => x.slot === slot) || {stats: []};
-      const lab = f => g.stats.filter(f).map(s => ({lbl: (s.imp ? s.t.replace(/^[^:]*:\s*/, '') : s.t).replace(/\s*\[[^\]]*\]/g, '').trim(), g: !!s.g}));
-      return {slot, name, type, icon: it.icon || (MOBA_ICON + (asp ? 'aspects/' : 'uniqueitems/') + kebab(name) + '.webp?v1'),
-        stats: lab(s => !s.imp && !s.tmp), temper: lab(s => s.tmp), implicit: lab(s => s.imp), transfig: [], horadric: [], extra: [], sockets: [], note: ''};
-    });
-    const skills = (v.skills || []).filter(s => s.name).map((s, i) => ({pos: i + 1, slug: kebab(s.name), name: s.name, icon: s.icon || (MOBA_ICON + 'skills/' + kebab(s.name) + '.webp?v1'), pts: 0, tags: [], res: [], desc: ''}));
-    const boards = (v.paragon || []).map(p => ({name: p.name, glyph: p.glyph || '', glyphLevel: '', rot: p.rot || 0, nodes: p.tiles || [], prio: []}));
-    const gems = (v.gems || []).map(x => x.t);
-    return {id: 'v' + vi, title: v.title || 'Build', desc: '', gear, tal: [], skills, tree: [], passives: [], spec: [], paragon: {boards}, merc: null, gems};
-  });
-  return {fmt: 2, name: o.name || 'd4builds Build', cls, source: 'D4Builds', url: o.url || '', author: '', updated: '', tags: [],
-    variants, notes: '', guide: o.notes ? [{title: 'Notlar', text: o.notes}] : []};
-}
-function importPayload(txt){
-  let o; try { o = JSON.parse(txt); } catch(e){ return false; }
-  if (!o || o.src !== 'd4builds' || !Array.isArray(o.variants)) return false;
-  addBuild(d4buildsBuild(o)); toast('d4builds verisi alındı: ' + o.variants.length + ' tür');
-  return true;
-}
 (function(){
   applyTheme();
   pickCls('');
-  const bl = $('bmLink'); if (bl) bl.setAttribute('href', BOOKMARKLET);
-  if (/^#ice-aktar=/.test(location.hash)){
-    const raw = decodeURIComponent(location.hash.slice(11));
-    history.replaceState(null, '', location.pathname + location.search);
-    setTimeout(() => { if (!importPayload(raw)) toast('Gelen veri okunamadı'); }, 50);
-  }
   render();
   loadDict();
   loadBoards();
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { d4buildsBuild, importPayload, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
