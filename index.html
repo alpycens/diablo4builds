@@ -300,6 +300,11 @@ td.click{cursor:pointer}
 .sa.err{border-color:var(--red2);color:var(--red2)}
 .icoleg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:var(--mut)}
 .icoleg span{display:inline-flex;align-items:center;gap:4px}
+.gtoc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font-size:13px}
+.gtoc a{color:var(--gold2);text-decoration:none;border-bottom:1px dotted rgba(201,162,77,.5)}
+.gsec{white-space:normal;line-height:1.6;scroll-margin-top:70px}.gsec h3{margin:0 0 6px;color:var(--gold2);font-size:17px}.gsec h4{margin:12px 0 4px;color:var(--gold2)}
+.gsec ul{margin:4px 0 6px 18px;padding:0}.gsec li{margin:2px 0}
+.gtab{overflow-x:auto;margin:6px 0}.gtab table{border-collapse:collapse;font-size:13px;width:100%}.gtab td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}.gtab tr:first-child td{font-weight:600;color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -754,7 +759,9 @@ function buildFromHtml(html, url){
   const doc = st && findDoc(st, 0);
   if (!doc) return null;
   if (!url){ const m = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i) || html.match(/<meta[^>]+property="og:url"[^>]+content="([^"]+)"/i); if (m) url = m[1]; }
-  return mobaBuild(doc, url);
+  const b = mobaBuild(doc, url);
+  try { const g = htmlGuide(html); if (b && guideLen(g) > guideLen(b.guide) * 1.1) b.guide = g; } catch(e){}
+  return b;
 }
 
 
@@ -861,6 +868,80 @@ function maxrollBuild(pl, M, url){
     variants, active: act, notes: '', guide: guide.slice(0, 30), planner: pl.id};
 }
 
+/* ================= Rehber metni: sitedeki yazıyı bölüm bölüm çıkar ================= */
+// Sayfadaki asıl makaleyi bulur (en çok paragraf metnini taşıyan en derin kutu) ve
+// başlık / paragraf / liste / tablo olarak sade bir metne çevirir. Bölümler h2 başlıklarına göre ayrılır.
+const GUIDE_JUNK = /^(advertisement|reklam|table of contents|contents|share|comments?|log ?in|sign ?up|subscribe|cookie|privacy|read more|back to top|copy link|copied!?)$/i;
+function htmlGuide(html){
+  if (typeof DOMParser === 'undefined' || !html) return [];
+  let doc;
+  try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch(e){ return []; }
+  if (!doc || !doc.body) return [];
+  doc.querySelectorAll('script,style,noscript,svg,iframe,form,button,nav,footer,body > header,aside,select,input,textarea,template,canvas,video,[aria-hidden="true"],[hidden],.ad,.ads,.advert,[class*="advert"],[class*="sidebar"],[class*="comment"],[id*="comment"],[class*="cookie"],[class*="newsletter"]').forEach(e => e.remove());
+  const T = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+  const blocks = Array.from(doc.body.querySelectorAll('p,li,h2,h3,h4,td,blockquote'));
+  const score = new Map(); let total = 0;
+  blocks.forEach(b => { const n = T(b).length; if (n < 25) return; total += n; let a = b.parentElement, d = 0; while (a && d < 40){ score.set(a, (score.get(a) || 0) + n); a = a.parentElement; d++; } });
+  if (total < 400) return [];
+  let root = doc.body, best = -1;
+  score.forEach((v, el) => { if (v < total * 0.6) return; let d = 0, a = el; while (a){ d++; a = a.parentElement; } if (d > best){ best = d; root = el; } });
+  const secs = []; let cur = {title: '', lines: []};
+  const push = l => { l = l.replace(/[ \t]+/g, ' ').trim(); if (!l || GUIDE_JUNK.test(l)) return; if (cur.lines[cur.lines.length - 1] === l) return; cur.lines.push(l); };
+  const inline = e => inl(e).replace(/\s+/g, ' ').replace(/\*\*\s*\*\*/g, '').replace(/\s+([.,;:!?])/g, '$1').trim();
+  const inl = e => {
+    let s = '';
+    e.childNodes.forEach(n => {
+      if (n.nodeType === 3) s += n.textContent;
+      else if (n.nodeType === 1){
+        const tg = n.tagName.toLowerCase();
+        if (tg === 'br') s += ' ';
+        else if (tg === 'strong' || tg === 'b'){ const t = T(n); s += t ? ' **' + t + '** ' : ''; }
+        else if (tg === 'img'){ const a = n.getAttribute('alt'); if (a && a.length < 60 && !/^(image|icon|img)$/i.test(a)) s += ' ' + a + ' '; }
+        else s += inl(n);
+      }
+    });
+    return s;
+  };
+  const H2 = root.querySelector('h1,h2') ? /^h[12]$/ : /^h[123]$/;
+  const walk = el => {
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 3){ const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 40) push(t); return; }
+      if (n.nodeType !== 1) return;
+      const tg = n.tagName.toLowerCase();
+      if (H2.test(tg)){ const t = T(n); if (!t) return; if (cur.title || cur.lines.length) secs.push(cur); cur = {title: t, lines: []}; return; }
+      if (/^h[3-6]$/.test(tg)){ const t = T(n); if (t) push('### ' + t); return; }
+      if (tg === 'p' || tg === 'blockquote'){ const t = inline(n); if (t) push(t); return; }
+      if (tg === 'ul' || tg === 'ol'){
+        Array.from(n.children).forEach(li => {
+          if (li.tagName.toLowerCase() !== 'li') return;
+          const c = li.cloneNode(true), nest = Array.from(li.querySelectorAll(':scope > ul, :scope > ol'));
+          c.querySelectorAll('ul,ol').forEach(x => x.remove());
+          const own = inline(c); if (own) push('- ' + own);
+          nest.forEach(x => Array.from(x.children).forEach(l2 => { const t = inline(l2); if (t) push('- ' + t); }));
+        });
+        return;
+      }
+      if (tg === 'table'){
+        Array.from(n.querySelectorAll('tr')).forEach(tr => { const c = Array.from(tr.children).map(td => inline(td)).filter(Boolean); if (c.length) push('- ' + c.join(' | ')); });
+        return;
+      }
+      if (tg === 'img') return;
+      walk(n);
+    });
+  };
+  walk(root);
+  if (cur.title || cur.lines.length) secs.push(cur);
+  let budget = 90000;
+  const SKIP = /^(comments?|yorumlar|discussion|related( builds| guides)?|more builds|you may also like|other builds|popular builds|latest news)\b/i;
+  return secs.filter(s => s.lines.length && !SKIP.test(s.title)).slice(0, 60).map(s => {
+    let text = s.lines.join('\n');
+    // Çeviri tek seferde 24 bin karakter alıyor; uzun bölümleri bu sınırın altında tut
+    if (text.length > 20000) text = text.slice(0, 20000) + '\n...';
+    budget -= text.length;
+    return budget >= 0 ? {title: s.title || 'Giriş', text, md: 1} : null;
+  }).filter(Boolean);
+}
+function guideLen(g){ return (g || []).reduce((n, x) => n + String(x.text || '').length, 0); }
 /* ================= InfinityBuilds okuyucu ================= */
 // InfinityBuilds bir Next.js sitesi: build verisi sayfanın içindeki self.__next_f.push(...) parçalarında duruyor.
 // Kodlar oyun içi adların küçük harfli, tireli hali (affix-s04-corestat-dexterity); isimler maxroll-map.json'dan çözülür.
@@ -1019,7 +1100,9 @@ function infinityBuild(html, M, url){
   const variants = (o.variants || []).map(v => infVariant(M, v, cls, facts));
   const hv = (t.match(/"htmlVariantId":"([^"]+)"/) || [])[1];
   const guide = [];
-  if (art.description) guide.push({title: 'Açıklama', text: art.description});
+  let hg = []; try { hg = htmlGuide(html); } catch(e){}
+  if (guideLen(hg) > (art.description || '').length + 50) hg.forEach(x => guide.push(x));
+  else if (art.description) guide.push({title: 'Açıklama', text: art.description});
   const vids = []; (o.variants || []).forEach(v => { const f = facts && facts[v.id]; if (f && f.videoUrl && vids.indexOf(f.videoUrl) < 0) vids.push(f.videoUrl); });
   if (vids.length) guide.push({title: 'Video', text: vids.join('\n')});
   return {fmt: 2, name: o.title || 'InfinityBuilds Build', cls, source: 'InfinityBuilds',
@@ -1232,6 +1315,7 @@ function handleMaxroll(html, url, msg){
           const score = j => { let n = 0; const t = (String(j.name || '') + ' ' + String(j.class || '')).toLowerCase(); words.forEach(w => { if (t.indexOf(w) >= 0) n += 2; }); if (/level|leveling|seviye/.test(t) && words.indexOf('leveling') < 0) n -= 3; return n; };
           const pick = good.slice().sort((a, b2) => score(b2) - score(a))[0];
           const b = maxrollBuild(pick, M, url);
+          try { const g = htmlGuide(html); if (guideLen(g) > guideLen(b.guide)) b.guide = g.concat(b.guide || []); } catch(e){}
           addBuild(b); toast('Maxroll verisi alındı: ' + b.variants.length + ' tür');
         }).catch(e => { msg.innerHTML = '<b style="color:var(--red2)">Maxroll verisi işlenemedi: ' + esc(e.message) + '</b>'; });
       }
@@ -1802,14 +1886,36 @@ function tabMerc(v){
     (m.rskill ? '<div class="tile"><div class="k">Takviye yeteneği</div><div class="v">' + esc(tr(m.rskill)) + '</div></div>' : '') + '</div>' +
     '<div class="sec"><h3>Yetenekler</h3><div class="mods">' + m.skills.map(s => '<span class="mod">' + esc(tr(s)) + '</span>').join('') + '</div></div>';
 }
+// Kayıtlı buildin rehber metnini sitedeki güncel yazıyla yenile (eşya/paragon verisine dokunmaz)
+function refreshGuide(btn){
+  const b = curBuild(); if (!b || !b.url) return;
+  btn.disabled = true; btn.textContent = 'Çekiliyor...';
+  const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
+  fetch(w + '/?url=' + encodeURIComponent(b.url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(html => {
+      const g = htmlGuide(html);
+      if (!guideLen(g)) throw new Error('sayfada okunabilir yazı bulunamadı');
+      const keep = (b.guide || []).filter(x => !x.md);
+      b.guide = g.concat(/maxroll/i.test(b.url) ? keep : []);
+      if (b.trCache) Object.keys(b.trCache).forEach(k => { if (/^g:/.test(k)) delete b.trCache[k]; });
+      persist(); render(); toast('Rehber yazısı güncellendi: ' + b.guide.length + ' bölüm');
+    })
+    .catch(e => { btn.disabled = false; btn.textContent = 'Sitedeki yazıyı yeniden çek'; toast('Çekilemedi: ' + e.message); });
+}
 function tabGuide(b){
   let h = '';
   if (b.notes) h += '<div class="note"><h4>Notlarım</h4>' + esc(b.notes) + '</div>';
-  h += trButton(b) + '<div style="height:10px"></div>';
-  (b.guide || []).forEach((n, i) => {
+  h += '<div class="row" style="gap:8px;align-items:flex-start">' + trButton(b) + (b.url && !/infinitybuilds/i.test(b.url) ? '<button class="btn sm" onclick="refreshGuide(this)">Sitedeki yazıyı yeniden çek</button>' : '') + '</div><div style="height:10px"></div>';
+  const G = b.guide || [];
+  const part = (n, i) => {
     const t = cached(b, 'g:' + i, '');
-    h += '<div class="note">' + (t ? esc(t.replace(/^## /, '')) : (n.title ? '<h4>' + esc(tr(n.title)) + '</h4>' : '') + esc(n.text)) + '</div>';
-  });
+    if (t){ const m = /^##\s*(.+)\n?/.exec(t); return {title: m ? m[1].trim() : (n.title ? tr(n.title) : ''), body: m ? t.slice(m[0].length) : t}; }
+    return {title: n.title ? tr(n.title) : '', body: n.text || ''};
+  };
+  const parts = G.map(part);
+  if (G.length > 2) h += '<div class="gtoc"><b>İçindekiler</b>' + parts.map((x, i) => x.title ? '<a href="javascript:void(0)" onclick="var e=document.getElementById(\'gsec' + i + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + esc(x.title) + '</a>' : '').join('') + '</div>';
+  parts.forEach((x, i) => { h += '<div class="note gsec" id="gsec' + i + '">' + (x.title ? '<h3>' + esc(x.title) + '</h3>' : '') + sorFormat(x.body) + '</div>'; });
+  if (!G.length) h += '<div class="mut">Bu buildde rehber metni yok. Buildi linkten yeniden çekersen sayfadaki yazı da gelir.</div>';
   return h;
 }
 
@@ -1846,9 +1952,12 @@ function sorFormat(t){
   x = esc(x);
   x = x.replace(/\u0001(\d+)\u0002/g, (m, i) => { const en = names[+i], t2 = tr(en); return '<span class="gn" title="' + esc(en) + '">' + esc(t2) + '</span>'; });
   x = x.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  const out = []; let inList = false;
+  const out = []; let inList = false, inTab = false;
   x.split('\n').forEach(line => {
     const l = line.trim();
+    const tb = /^[-*•]\s+(.*\|.*)$/.exec(l);
+    if (tb){ if (inList){ out.push('</ul>'); inList = false; } if (!inTab){ out.push('<div class="gtab"><table>'); inTab = true; } out.push('<tr>' + tb[1].split('|').map(c => '<td>' + c.trim() + '</td>').join('') + '</tr>'); return; }
+    if (inTab){ out.push('</table></div>'); inTab = false; }
     const li = /^([-*•]|\d+[.)])\s+(.*)$/.exec(l);
     if (li){ if (!inList){ out.push('<ul>'); inList = true; } out.push('<li>' + li[2] + '</li>'); return; }
     if (inList){ out.push('</ul>'); inList = false; }
@@ -1856,6 +1965,7 @@ function sorFormat(t){
     if (h) out.push('<h4>' + h[1] + '</h4>'); else if (l) out.push('<p style="margin:4px 0">' + l + '</p>');
   });
   if (inList) out.push('</ul>');
+  if (inTab) out.push('</table></div>');
   return out.join('');
 }
 function renderSor(){
@@ -2079,7 +2189,7 @@ function boardLayout(p, cls){
   const q = new URLSearchParams(location.search).get('url');
   if (q){ openAdd(); $('fUrl').value = q; fetchUrl(); }
 })();
-if (typeof module !== 'undefined') module.exports = { sorFormat, sorContext, infPagesFromMsg, bmCode, infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
+if (typeof module !== 'undefined') module.exports = { htmlGuide, sorFormat, sorContext, infPagesFromMsg, bmCode, infinityBuild, dropHtml, paragonCombined, boardPositions, maxrollBuild, buildFromHtml, mobaBuild, parseText, statText, tr, V, summary, renderDetail, renderCompare, renderList, state, boardSvg, itemSheet,
   _setDict(g, m, drops, trx){ DICT = new Map(Object.entries(g.names)); MANUAL = new Map(Object.entries(m).map(e => [norm(e[0]), e[1]])); if (drops) buildDropIndex(drops, g); TRX = trx || null; } };
 </script>
 </body>
