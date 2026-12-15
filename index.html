@@ -305,6 +305,53 @@ td.click{cursor:pointer}
 .gsec{white-space:normal;line-height:1.6;scroll-margin-top:70px}.gsec h3{margin:0 0 6px;color:var(--gold2);font-size:17px}.gsec h4{margin:12px 0 4px;color:var(--gold2)}
 .gsec ul{margin:4px 0 6px 18px;padding:0}.gsec li{margin:2px 0}
 .gtab{overflow-x:auto;margin:6px 0}.gtab table{border-collapse:collapse;font-size:13px;width:100%}.gtab td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}.gtab tr:first-child td{font-weight:600;color:var(--gold2)}
+.ck{--g1:#0f2a22;--g2:#07140f;border-radius:14px;background:linear-gradient(160deg,var(--g1),var(--g2) 70%);border:1px solid rgba(120,200,150,.25);box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;color:#efe6d2;position:relative}
+.ck:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
+.ck-in{position:relative;padding:22px 24px 14px}
+.ck-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.ck-title{font-family:Cinzel,Georgia,serif;font-size:28px;font-weight:700;display:flex;align-items:center;gap:12px;color:#f6efdf}
+.ck-no{background:linear-gradient(180deg,#8fdc8c,#4f9f55);color:#0b1a10;font-family:Inter,system-ui,sans-serif;font-size:18px;font-weight:800;padding:4px 14px 4px 10px;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
+.ck-sub{letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:#b9c9b8;margin-top:6px}
+.ck-tagline{text-align:right;letter-spacing:.3em;font-size:10px;color:#c9d6c5;line-height:1.9}
+.ck-gear{display:grid;grid-template-columns:1fr minmax(140px,.8fr) 1fr;gap:12px;align-items:center}
+.ck-col{display:flex;flex-direction:column;gap:9px}
+.ck-doll{color:var(--c);display:flex;justify-content:center;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 60%,transparent))}
+.ck-doll .doll{width:100%;max-width:200px;height:auto}
+.ck-slot{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(140,210,160,.28);background:linear-gradient(90deg,rgba(30,70,52,.55),rgba(12,30,22,.6));cursor:pointer;min-height:62px}
+.ck-slot.uq{border-color:rgba(230,150,60,.55);background:linear-gradient(90deg,rgba(110,60,20,.55),rgba(40,22,10,.65))}
+.ck-slot.my{border-color:rgba(240,120,90,.6)}
+.ck-ic{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:rgba(0,0,0,.35)}
+.ck-ic img{max-width:44px;max-height:44px}
+.ck-slotico{color:#9fc9a8;opacity:.8;display:flex}
+.ck-txt{flex:1;min-width:0}.ck-lab{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a9b8a6}
+.ck-name{font-family:Cinzel,Georgia,serif;font-size:15px;line-height:1.25;color:#f7f0de}
+.ck-tag{font-size:10px;color:#f0a95a;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.ck-badge{width:38px;height:38px;flex:none;transform:rotate(45deg);border:1px solid rgba(160,220,180,.5);background:rgba(10,30,20,.8);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px}
+.ck-badge img,.ck-badge .ini{transform:rotate(-45deg);max-width:34px;max-height:34px}
+.ck-info{display:flex;gap:12px;align-items:center;margin-top:16px;padding:10px 14px;border:1px solid rgba(140,210,160,.25);border-radius:10px;background:rgba(0,0,0,.25);font-size:13px;color:#d7e0d2;line-height:1.5}
+.ck-info.gold{border-color:rgba(220,170,90,.35)}.ck-info.gold b{color:#e9b866;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.ck-i{width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9fd5a8}
+.ck-info.gold .ck-i{color:#e07050}
+.ck-foot{text-align:right;font-size:10px;letter-spacing:.2em;color:rgba(220,230,215,.35);margin-top:10px;text-transform:uppercase}
+.ck-prio{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.ck-pan{border-radius:12px;padding:14px;border:1px solid rgba(220,140,80,.45);background:linear-gradient(160deg,rgba(80,36,16,.55),rgba(25,12,6,.7))}
+.ck-pan.def{border-color:rgba(120,170,220,.45);background:linear-gradient(160deg,rgba(20,45,70,.55),rgba(8,16,28,.7))}
+.ck-ph{display:flex;gap:10px;align-items:center;margin-bottom:12px;color:#f0a060}.ck-pan.def .ck-ph{color:#8fc0ec}
+.ck-ph b{display:block;font-family:Cinzel,Georgia,serif;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.ck-ph span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.ck-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.ck-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ck-ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid currentColor;box-shadow:0 0 16px color-mix(in srgb,currentColor 45%,transparent) inset}
+.ck-st.off{color:#f08a50}.ck-st.def{color:#9cc8ee}
+.ck-stl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#f2ead8}
+.ck-util{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;align-items:center;color:#cfe0ee}
+.ck-util b{letter-spacing:.15em;text-transform:uppercase;font-size:11px;color:#8fc0ec;width:100%}
+.ck-util span{display:inline-flex;align-items:center;gap:4px}
+.ck-alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px}
+.ck-alt{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid rgba(220,180,100,.35);background:linear-gradient(90deg,rgba(60,45,20,.55),rgba(25,18,8,.6))}
+.ck-alt-i{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.ck-alt-i .ck-name{font-size:13px}
+.ck-swap{font-size:22px;color:#e9c878;flex:none}
+@media(max-width:760px){.ck-gear{grid-template-columns:1fr}.ck-doll{order:-1;max-height:180px}.ck-doll .doll{max-width:120px}.ck-prio{grid-template-columns:1fr}.ck-title{font-size:21px}.ck-tagline{display:none}.ck-in{padding:16px 14px 10px}}
 </style>
 </head>
 <body>
@@ -1636,7 +1683,8 @@ function renderDetail(b){
   if (v.paragon.boards.length) tabs.push(['paragon','Mükemmeliyet']);
   if (v.tal.length) tabs.push(['tilsim','Tılsımlar']);
   if (v.merc) tabs.push(['asker','Paralı Asker']);
-  if ((b.guide || []).length || b.notes) tabs.push(['rehber','Rehber']);
+  if (v.gear.length) tabs.push(['kart','Kartlar']);
+  if ((b.guide || []).length || (v.guide || []).length || b.notes) tabs.push(['rehber','Rehber']);
   if (!tabs.some(t => t[0] === state.tab)) state.tab = 'ozet';
   h += '<div class="stabs">' + tabs.map(t => '<button class="stab' + (t[0] === state.tab ? ' on' : '') + '" onclick="setTab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>';
 
@@ -1648,7 +1696,161 @@ function renderDetail(b){
   else if (T === 'tilsim') h += tabTal(v);
   else if (T === 'asker') h += tabMerc(v);
   else if (T === 'rehber') h += tabGuide(b);
+  else if (T === 'kart') h += tabCards(b, v);
   return h + '</div>';
+}
+/* ================= Kartlar: paylaşılabilir görsel özetler ================= */
+// Stat etiketini (İngilizce) kategoriye çevir: saldırı / savunma / yardımcı, simge ve Türkçe yedek ad
+const STAT_RULES = [
+  [/critical strike damage/i, 'Critical Strike Damage', 'Kritik Vuruş Hasarı', 'off', 'C'],
+  [/critical strike chance/i, 'Critical Strike Chance', 'Kritik Vuruş Şansı', 'off', 'C'],
+  [/vulnerable/i, 'Vulnerable Damage', 'Savunmasız Hasarı', 'off', 'V'],
+  [/damage over time/i, 'Damage over Time', 'Zamana Yayılan Hasar', 'off', 'T'],
+  [/overpower/i, 'Overpower Damage', 'Ezici Güç Hasarı', 'off', 'A'],
+  [/\b(poison|fire|cold|lightning|shadow|physical|non-physical)\b.*damage/i, null, null, 'off', 'W'],
+  [/attack speed/i, 'Attack Speed', 'Saldırı Hızı', 'off', 'P'],
+  [/ranks|kademe/i, 'Skill Ranks', 'Yetenek Kademeleri', 'off', 'r'],
+  [/^(\+?\d+\s*)?strength$/i, 'Strength', 'Güç', 'off', 'S'],
+  [/^(\+?\d+\s*)?dexterity$/i, 'Dexterity', 'Çeviklik', 'off', 'D'],
+  [/^(\+?\d+\s*)?intelligence$/i, 'Intelligence', 'Zekâ', 'off', 'I'],
+  [/^(\+?\d+\s*)?willpower$/i, 'Willpower', 'İrade', 'off', 'W'],
+  [/all stats/i, 'All Stats', 'Tüm Statlar', 'off', 'r'],
+  [/maximum life|^life$|^\+?\d+\s*life$/i, 'Maximum Life', 'Maksimum Can', 'def', 'H'],
+  [/armor/i, 'Armor', 'Zırh', 'def', 'F'],
+  [/resist/i, 'Resistances', 'Dirençler', 'def', 'E'],
+  [/damage reduction/i, 'Damage Reduction', 'Hasar Azaltma', 'def', 'F'],
+  [/barrier/i, 'Barrier Generation', 'Bariyer Üretimi', 'def', 'F'],
+  [/dodge/i, 'Dodge Chance', 'Kaçınma Şansı', 'def', 'F'],
+  [/block/i, 'Block Chance', 'Bloklama Şansı', 'def', 'F'],
+  [/fortify/i, 'Fortify Generation', 'Tahkim Üretimi', 'def', 'F'],
+  [/healing|life regen|life on|life per/i, 'Healing', 'İyileşme', 'def', 'H'],
+  [/movement speed/i, 'Movement Speed', 'Hareket Hızı', 'util', 'P'],
+  [/cooldown/i, 'Cooldown Reduction', 'Bekleme Süresi Azaltma', 'util', 'P'],
+  [/lucky hit/i, 'Lucky Hit Chance', 'Şanslı Vuruş Şansı', 'util', 'R'],
+  [/resource|cost|spirit|fury|energy|mana|essence|wrath/i, 'Resource', 'Kaynak', 'util', 'R'],
+  [/weapon damage/i, null, null, 'skip', ''],
+  [/damage/i, 'Damage', 'Hasar', 'off', 'A']
+];
+function statCat(en){
+  const s = String(en || '').replace(/^\+?[\d.,]+%?\s*/, '').trim(); if (!s) return null;
+  for (const r of STAT_RULES){
+    if (!r[0].test(s)) continue;
+    if (r[3] === 'skip') return null;
+    const canon = r[1] || s.replace(/^\+?[\d.,]+%?\s*/, '');
+    let label = tr(canon); if (label === canon && r[2]) label = r[2];
+    return {key: canon, label, cat: r[3], ico: r[4]};
+  }
+  return {key: s, label: tr(s), cat: 'off', ico: 'A'};
+}
+function statPriorities(v){
+  const m = {};
+  (v.gear || []).forEach(g => [].concat(g.stats || [], g.temper || []).forEach(x => {
+    const en = x.lbl || (typeof statEn === 'function' ? statEn(x.id) : '') || '';
+    const c = statCat(en); if (!c) return;
+    const e = m[c.key] || (m[c.key] = Object.assign({n: 0}, c)); e.n += x.g ? 1.5 : 1;
+  }));
+  const all = Object.values(m).sort((a, b) => b.n - a.n);
+  return {off: all.filter(x => x.cat === 'off').slice(0, 6), def: all.filter(x => x.cat === 'def').slice(0, 3), util: all.filter(x => x.cat === 'util').slice(0, 3)};
+}
+// Kart simgeleri: paragon simgelerine ek birkaç çizim
+const CARD_ICO_X = ({
+  V: ['M-2 -2L-0.4 -0.3L-1.2 0.6L0.6 2.2M2 -2L0.3 -0.2L1.3 0.8L0 2.2M-2.2 0.4L-0.9 0.2M2.2 -0.4L1 0.1', 0],
+  T: ['M-1.6 -2.2H1.6M-1.6 2.2H1.6M-1.4 -2.2C-1.4 -0.6 1.4 -0.6 1.4 0C1.4 0.6 -1.4 0.6 -1.4 2.2M1.4 -2.2C1.4 -0.6 -1.4 -0.6 -1.4 0C-1.4 0.6 1.4 0.6 1.4 2.2', 0],
+  E: ['M0 -2.2C1.4 -1 1.2 0.6 0 1C-1.2 0.6 -1.4 -1 0 -2.2ZM-2 1.6C-1.6 0 0 -0.4 0 1C-0.6 2.2 -1.8 2.3 -2 1.6ZM2 1.6C1.6 0 0 -0.4 0 1C0.6 2.2 1.8 2.3 2 1.6Z', 0]
+});
+function cardIco(code, size, color){
+  const d = CARD_ICO_X[code] || NODE_ICO[code] || NODE_ICO.A;
+  return '<svg viewBox="-3 -3 6 6" width="' + size + '" height="' + size + '"><path d="' + d[0] + '" fill="' + (d[1] ? color : 'none') + '" stroke="' + color + '" stroke-width=".32" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+const CARD_LEFT = ['helm', 'chest-armor', 'gloves', 'pants', 'boots'];
+function cardSlot(g, i, side){
+  if (!g) return '';
+  const uq = g.type === 'unique' || g.type === 'mythic';
+  const asp = g.type === 'aspect' ? '<div class="ck-badge">' + img(iconOf(g), '', tr(g.name)) + '</div>' : '';
+  const base = uq ? img(iconOf(g), '', tr(g.name)) : '<span class="ck-slotico">' + cardIco(({'helm':'F','chest-armor':'F','gloves':'S','pants':'F','boots':'P','amulet':'r','ring-1':'C','ring-2':'C'})[slotKey(g.slot)] || 'A', 30, 'currentColor') + '</span>';
+  return '<div class="ck-slot' + (uq ? ' uq' : '') + (g.type === 'mythic' ? ' my' : '') + (side ? ' ' + side : '') + '" onclick="openItem(\'gear\',' + i + ')"><div class="ck-ic">' + base + '</div>' +
+    '<div class="ck-txt"><div class="ck-lab">' + esc(slotLabel(g.slot)) + '</div><div class="ck-name">' + esc(tr(g.name)) + '</div>' + (g.type === 'mythic' ? '<div class="ck-tag">Mitik</div>' : g.type === 'unique' ? '<div class="ck-tag">Eşsiz</div>' : '') + '</div>' + asp + '</div>';
+}
+function cardShell(no, title, sub, tagline, body, id){
+  return '<div class="ck" id="' + id + '"><div class="ck-in">' +
+    '<div class="ck-head"><div><div class="ck-title"><span class="ck-no">' + no + '</span>' + esc(title) + '</div><div class="ck-sub">' + esc(sub) + '</div></div>' +
+    (tagline ? '<div class="ck-tagline">' + tagline + '</div>' : '') + '</div>' + body +
+    '<div class="ck-foot">D4 Build Arşivi</div></div></div>' +
+    '<div class="row" style="justify-content:flex-end;margin:6px 0 18px"><button class="btn sm" onclick="cardPng(\'' + id + '\')">Resim olarak indir</button></div>';
+}
+function cardGear(b, v){
+  const idx = {}; v.gear.forEach((g, i) => { idx[slotKey(g.slot)] = i; });
+  const left = CARD_LEFT.filter(s => idx[s] != null).map(s => idx[s]);
+  const right = v.gear.map((g, i) => i).filter(i => left.indexOf(i) < 0);
+  const ord = ['amulet', 'ring-1', 'ring-2'];
+  right.sort((a, c) => { const A = ord.indexOf(slotKey(v.gear[a].slot)), C = ord.indexOf(slotKey(v.gear[c].slot)); return (A < 0 ? -1 : A) - (C < 0 ? -1 : C); });
+  const nU = v.gear.filter(g => g.type === 'unique' || g.type === 'mythic').length, nA = v.gear.filter(g => g.type === 'aspect').length;
+  const body = '<div class="ck-gear"><div class="ck-col">' + left.map(i => cardSlot(v.gear[i], i, 'l')).join('') + '</div>' +
+    '<div class="ck-doll">' + doll() + '</div>' +
+    '<div class="ck-col">' + right.map(i => cardSlot(v.gear[i], i, 'r')).join('') + '</div></div>' +
+    '<div class="ck-info"><span class="ck-i">i</span><div>' + nU + ' eşsiz/mitik ve ' + nA + ' efsanevi yüz. Turuncu kartlar eşsiz eşyalar; yeşil kartlardaki küçük simge o yuvaya konacak yüz. Bir karta dokununca statlar, tavlama ve düşme yeri açılır.</div></div>';
+  return cardShell('1', 'Ekipman Düzeni', 'Build için temel eşyalar ve yüzler', esc(clsName(b.cls)).toUpperCase() + '<br>' + esc(tr(v.title || '')).toUpperCase(), body, 'ckGear');
+}
+function guideTip(v){
+  const g = (v.guide || []).find(x => /ekipman|equipment/i.test(x.title || ''));
+  if (!g) return '';
+  const lines = g.text.split('\n');
+  const k = lines.findIndex(l => /^(\*\*|###)\s*stats/i.test(l.trim()));
+  const pick = (k >= 0 ? lines.slice(k + 1) : []).find(l => l.trim().length > 30);
+  return pick ? pick.replace(/^[-*]\s*/, '') : '';
+}
+function cardPrio(b, v){
+  const P = statPriorities(v); if (!P.off.length && !P.def.length) return '';
+  const tile = (x, cls) => '<div class="ck-st ' + cls + '"><div class="ck-ring">' + cardIco(x.ico, 34, 'currentColor') + '</div><div class="ck-stl">' + esc(x.label) + '</div></div>';
+  const tip = guideTip(v);
+  const body = '<div class="ck-prio">' +
+    '<div class="ck-pan off"><div class="ck-ph">' + cardIco('A', 28, 'currentColor') + '<div><b>Saldırı öncelikleri</b><span>Daha fazla hasar için bu statlara odaklan</span></div></div><div class="ck-grid">' + P.off.map(x => tile(x, 'off')).join('') + '</div></div>' +
+    '<div class="ck-pan def"><div class="ck-ph">' + cardIco('F', 28, 'currentColor') + '<div><b>Savunma öncelikleri</b><span>Hayatta kal, savaşmaya devam et</span></div></div><div class="ck-grid">' + P.def.map(x => tile(x, 'def')).join('') + '</div>' +
+    (P.util.length ? '<div class="ck-util"><b>Yardımcı</b>' + P.util.map(x => '<span>' + cardIco(x.ico, 16, 'currentColor') + esc(x.label) + '</span>').join('') + '</div>' : '') + '</div></div>' +
+    '<div class="ck-info gold"><span class="ck-i">!</span><div><b>Bilmekte fayda var</b><br>' + (tip ? sorFormat(tip).replace(/^<p[^>]*>|<\/p>$/g, '') : 'Ekipman, tılsım, mücevher ve tavlamadan her direnç için en az bir kaynak sağla. Öncelikler bu builddeki eşyalarda en sık geçen statlardan hesaplandı.') + '</div></div>';
+  return cardShell('2', 'Ekipman Öncelikleri', 'Daha güçlü kur, daha ileri git', '', body, 'ckPrio');
+}
+function cardAlt(b, v){
+  const vs = b.variants || []; if (vs.length < 2) return '';
+  const cur = vIdx(b), pairs = [], seen = {};
+  v.gear.forEach((g, i) => {
+    vs.forEach((o, j) => {
+      if (j === cur) return;
+      const og = (o.gear || []).find(x => slotKey(x.slot) === slotKey(g.slot));
+      if (!og || og.name === g.name || seen[g.name + '>' + og.name]) return;
+      seen[g.name + '>' + og.name] = 1; pairs.push([g, i, og, o]);
+    });
+  });
+  if (!pairs.length) return '';
+  const side = (g, extra) => '<div class="ck-alt-i' + (g.type === 'unique' || g.type === 'mythic' ? ' uq' : '') + '"><div class="ck-ic">' + img(iconOf(g), '', tr(g.name)) + '</div><div><div class="ck-name">' + esc(tr(g.name)) + '</div><div class="ck-lab">' + extra + '</div></div></div>';
+  const body = '<div class="ck-alts">' + pairs.slice(0, 8).map(p => '<div class="ck-alt">' + side(p[0], esc(slotLabel(p[0].slot))) + '<div class="ck-swap">⇄</div>' + side(p[2], esc(tr(p[3].title || '')) + ' türünde') + '</div>').join('') + '</div>' +
+    '<div class="ck-info"><span class="ck-i">i</span><div>Aynı yuvada diğer türlerin kullandığı eşyalar. Oyun tarzına ya da elindeki eşyaya göre değiştirebilirsin.</div></div>';
+  return cardShell('3', 'Ekipman Alternatifleri', 'Oyun tarzına uyan esnek seçenekler', '', body, 'ckAlt');
+}
+function tabCards(b, v){
+  let h = '<div class="mut" style="margin-bottom:10px">Bu kartlar buildin verisinden otomatik hazırlanır. "Resim olarak indir" ile paylaşabilirsin.</div>';
+  if (v.gear.length) h += cardGear(b, v);
+  h += cardPrio(b, v);
+  h += cardAlt(b, v);
+  return h;
+}
+// Kartı PNG olarak indir: html2canvas (cdnjs), simgeler Worker üzerinden (CORS) yüklenir
+let H2C = null;
+function cardPng(id){
+  const el = $(id); if (!el) return;
+  toast('Resim hazırlanıyor...');
+  const go = () => {
+    const w = (state.settings.worker || DEFAULT_WORKER).replace(/\/$/, '');
+    window.html2canvas(el, {backgroundColor: null, scale: 2, useCORS: true, logging: false,
+      onclone: d => { d.querySelectorAll('#' + id + ' img').forEach(im => { const s = im.getAttribute('src') || ''; if (/^https?:/.test(s) && s.indexOf(w) !== 0) im.setAttribute('src', w + '/?url=' + encodeURIComponent(s)); im.setAttribute('crossorigin', 'anonymous'); }); }
+    }).then(cv => {
+      const a = document.createElement('a'); a.download = (curBuild() ? curBuild().name : 'build').replace(/[^\wğüşıöçĞÜŞİÖÇ -]+/g, '').slice(0, 50) + ' - ' + id.replace('ck', '') + '.png';
+      a.href = cv.toDataURL('image/png'); a.click();
+    }).catch(e => toast('Resim oluşturulamadı: ' + e.message));
+  };
+  if (window.html2canvas) return go();
+  if (!H2C){ H2C = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = res; s.onerror = () => { H2C = null; rej(new Error('html2canvas yüklenemedi')); }; document.head.appendChild(s); }); }
+  H2C.then(go).catch(e => toast(e.message));
 }
 function tabSummary(b, v){
   const myth = v.gear.map((g, i) => [g, i]).filter(x => x[0].type === 'mythic');
